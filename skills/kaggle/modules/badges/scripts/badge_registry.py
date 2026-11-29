@@ -27,7 +27,7 @@ class Badge:
 
 # fmt: off
 ALL_BADGES: list[Badge] = [
-    # ── Phase 1: Instant API badges (~16) ──────────────────────────────────
+    # ── Phase 1: Instant API badges (~15) ──────────────────────────────────
 
     # Notebooks
     Badge("python_coder", "Python Coder", "notebooks", 1,
@@ -40,8 +40,6 @@ ALL_BADGES: list[Badge] = [
           "Push a utility script (not a notebook) via API", True),
     Badge("code_uploader", "Code Uploader", "notebooks", 1,
           "Upload code to Kaggle", True),
-    Badge("code_forker", "Code Forker", "notebooks", 1,
-          "Fork an existing public notebook", True),
     Badge("code_tagger", "Code Tagger", "notebooks", 1,
           "Add tags to a notebook", True),
 
@@ -123,8 +121,10 @@ ALL_BADGES: list[Badge] = [
     Badge("super_submission_streak", "Super Submission Streak", "competitions", 5,
           "Submit to competitions for 30 consecutive days", True),
 
-    # ── Not automatable badges (~17) ──────────────────────────────────────
+    # ── Not automatable badges (~18) ──────────────────────────────────────
 
+    Badge("code_forker", "Code Forker", "notebooks", None,
+          "Use Copy & Edit on Kaggle to fork a public notebook", False),
     Badge("contributor", "Contributor", "community", None,
           "Reach Contributor progression tier", False),
     Badge("expert", "Expert", "community", None,

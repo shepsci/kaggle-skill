@@ -13,7 +13,7 @@ import sys
 import pytest
 
 SCRIPTS = "skills/kaggle/modules/badges/scripts"
-PHASE_BADGE_COUNTS = {1: 16, 2: 7, 3: 3, 4: 8, 5: 4}
+PHASE_BADGE_COUNTS = {1: 15, 2: 7, 3: 3, 4: 8, 5: 4}
 
 
 @pytest.fixture
@@ -49,6 +49,11 @@ def _orchestrator(run_script, *args, env=None):
     return run_script(f"{SCRIPTS}/orchestrator.py", *args, env=env)
 
 
+def _confirmed(action, *args, **kwargs):
+    with sys.modules["utils"].badge_cli_confirmation(True):
+        return action(*args, **kwargs)
+
+
 # ── registry ─────────────────────────────────────────────────────────────────
 
 
@@ -60,7 +65,7 @@ def test_registry_is_consistent(badges):
     assert {
         phase: len(registry.get_badges_by_phase(phase)) for phase in PHASE_BADGE_COUNTS
     } == PHASE_BADGE_COUNTS
-    assert len(registry.get_automatable_badges()) == sum(PHASE_BADGE_COUNTS.values()) == 38
+    assert len(registry.get_automatable_badges()) == sum(PHASE_BADGE_COUNTS.values()) == 37
     assert registry.get_badge_by_id("python_coder").name == "Python Coder"
     assert registry.get_badge_by_id("no-such-badge") is None
 
@@ -111,6 +116,15 @@ def test_status_table_counts(tracker, capsys):
     assert "[!] R Coder (boom)" in out
 
 
+def test_legacy_copies_do_not_claim_the_manual_code_forker_badge(badges, tracker):
+    registry = badges("badge_registry")
+    badge = registry.get_badge_by_id("code_forker")
+    assert badge.phase is None and not badge.automatable
+    tracker.set_status("code_forker", "earned", "forked=old-copy")
+    progress = tracker.load_progress()["code_forker"]
+    assert progress["status"] == "skipped" and "old-copy" in progress["details"]
+
+
 # ── orchestrator command line ────────────────────────────────────────────────
 
 
@@ -120,7 +134,7 @@ def test_dry_run_without_a_phase_covers_every_phase(run_script, state_dir, kaggl
     assert result.returncode == 0, result.stderr
     for phase, count in PHASE_BADGE_COUNTS.items():
         assert f"Phase {phase}: {count} badge(s)" in result.stdout
-    assert "Total: 38 badge(s) would be attempted" in result.stdout
+    assert f"Total: {sum(PHASE_BADGE_COUNTS.values())} badge(s) would be attempted" in result.stdout
     assert calls() == [], "a dry run must not call kaggle"
     assert not (state_dir / "badge-progress.json").exists(), "a dry run must not write progress"
 
@@ -180,6 +194,23 @@ def test_token_only_users_can_run_it(run_script, state_dir, kaggle_calls):
     assert "Username: erin" in result.stdout
     assert calls() == [["config", "view"], ["quota"]]
     assert "KGAT_x" not in result.stdout + result.stderr
+
+
+def test_orchestrator_passes_confirmation_to_the_phase(badges, kaggle_calls, monkeypatch):
+    calls = kaggle_calls()
+    orchestrator = badges("orchestrator")
+    monkeypatch.setattr(orchestrator, "check_credentials", lambda: True)
+    monkeypatch.setattr(orchestrator, "get_username", lambda: "erin")
+    run = sys.modules["utils"].run_kaggle_cli
+
+    def run_phase(phase, user):
+        assert (phase, user) == (2, "erin")
+        assert run(["competitions", "submit"], check=False).returncode == 0
+        return 1, 1
+
+    monkeypatch.setattr(orchestrator, "run_phase", run_phase)
+    assert orchestrator.main(["--phase", "2", "--yes"]) == 0
+    assert calls() == [["competitions", "submit"]]
 
 
 def test_unverifiable_credential_stops_the_run(run_script, state_dir, kaggle_calls):
@@ -279,12 +310,12 @@ def test_titanic_badges_are_earned_only_when_the_submit_succeeds(
 ):
     phase = badges("phase_2_competition")
     kaggle_calls('echo "Could not submit to competition: daily limit reached"\n')
-    assert phase._submit_titanic("erin") is False
+    assert _confirmed(phase._submit_titanic, "erin") is False
     assert tracker.get_status("competitor") == "failed"
     assert tracker.get_status("getting_started_competitor") == "failed"
 
     calls = kaggle_calls('echo "Successfully submitted to Titanic"\n')
-    assert phase._submit_titanic("erin") is True
+    assert _confirmed(phase._submit_titanic, "erin") is True
     assert tracker.get_status("competitor") == "earned"
     assert calls()[0][:4] == ["competitions", "submit", "-c", "titanic"]
     capsys.readouterr()
@@ -302,7 +333,7 @@ def test_pushing_a_notebook_does_not_earn_the_code_submitter_badge(
     badges, tracker, kaggle_calls, capsys
 ):
     calls = kaggle_calls('echo "Kernel version 1 successfully pushed."\n')
-    badges("phase_2_competition")._code_submission("erin")
+    _confirmed(badges("phase_2_competition")._code_submission, "erin")
     out = capsys.readouterr().out
     assert [c[:2] for c in calls()] == [["kernels", "push"]]
     assert tracker.get_status("code_submitter") == "skipped"
@@ -312,7 +343,7 @@ def test_pushing_a_notebook_does_not_earn_the_code_submitter_badge(
 
 def test_a_push_the_cli_rejects_marks_the_badges_failed(badges, tracker, kaggle_calls, capsys):
     kaggle_calls('echo "Kernel push error: Maximum batch CPU session count of 5 reached."\n')
-    badges("phase_2_competition")._code_submission("erin")
+    _confirmed(badges("phase_2_competition")._code_submission, "erin")
     capsys.readouterr()
     assert tracker.get_status("code_submitter") == "failed"
 
@@ -323,11 +354,11 @@ def test_a_push_the_cli_rejects_marks_the_badges_failed(badges, tracker, kaggle_
 def test_python_notebook_badges_follow_the_push_result(badges, tracker, kaggle_calls, capsys):
     phase = badges("phase_1_instant_api")
     kaggle_calls('echo "Kernel push error: title is already in use"\n')
-    assert phase._create_python_notebook("erin") is False
+    assert _confirmed(phase._create_python_notebook, "erin") is False
     assert tracker.get_status("python_coder") == "failed"
 
     calls = kaggle_calls('echo "Kernel version 1 successfully pushed."\n')
-    assert phase._create_python_notebook("erin") is True
+    assert _confirmed(phase._create_python_notebook, "erin") is True
     assert tracker.get_status("python_coder") == "earned"
     assert calls()[0][:3] == ["kernels", "push", "-p"]
     capsys.readouterr()
@@ -335,7 +366,7 @@ def test_python_notebook_badges_follow_the_push_result(badges, tracker, kaggle_c
 
 def test_model_variation_uses_variations_create(badges, tracker, kaggle_calls, capsys):
     calls = kaggle_calls()
-    badges("phase_1_instant_api")._create_model_variation("erin")
+    _confirmed(badges("phase_1_instant_api")._create_model_variation, "erin")
     capsys.readouterr()
     commands = [" ".join(c[:3]) for c in calls()]
     assert "models variations create" in commands
@@ -389,7 +420,7 @@ def test_streak_badges_are_never_recorded_as_earned_on_day_one(
     badges, tracker, kaggle_calls, state_dir, capsys
 ):
     calls = kaggle_calls()
-    attempted, succeeded = badges("phase_5_streaks").run("erin")
+    attempted, succeeded = _confirmed(badges("phase_5_streaks").run, "erin")
     capsys.readouterr()
     assert (attempted, succeeded) == (4, 0)
     progress = tracker.load_progress()
@@ -460,7 +491,7 @@ def test_cli_failure_text_is_printed_as_untrusted_content(badges, kaggle_calls, 
 def test_check_false_returns_the_failure_instead_of_raising(badges, kaggle_calls, capsys):
     badges("orchestrator")
     kaggle_calls('echo "Dataset creation error: nope"\n')
-    result = sys.modules["utils"].run_kaggle_cli(["datasets", "create"], check=False)
+    result = _confirmed(sys.modules["utils"].run_kaggle_cli, ["datasets", "create"], check=False)
     capsys.readouterr()
     assert result.returncode == 1
 
@@ -469,6 +500,19 @@ def test_internal_badge_cli_writer_respects_read_only(badges, kaggle_calls, monk
     badges("orchestrator")
     calls = kaggle_calls()
     monkeypatch.setenv("KAGGLE_SKILL_READ_ONLY", "1")
-    result = sys.modules["utils"].run_kaggle_cli(["competitions", "submit"], check=False)
+    result = _confirmed(
+        sys.modules["utils"].run_kaggle_cli, ["competitions", "submit"], check=False
+    )
     assert result.returncode == 5
     assert calls() == []
+
+
+def test_internal_badge_cli_confirmation_does_not_leak(badges, kaggle_calls):
+    badges("orchestrator")
+    calls = kaggle_calls()
+    run = sys.modules["utils"].run_kaggle_cli
+    args = ["kernels", "push"]
+    assert run(args, check=False).returncode == 5
+    assert _confirmed(run, args, check=False).returncode == 0
+    assert run(args, check=False).returncode == 5
+    assert calls() == [args]

@@ -98,7 +98,7 @@ def cli_visibility(handle: str, folder: Path) -> str | int:
     return f"PUBLIC when new (isPrivate is false in {MODEL_METADATA})"
 
 
-def publish_with_cli(handle: str, folder: Path, notes: str) -> int:
+def publish_with_cli(handle: str, folder: Path, notes: str, *, confirmed: bool) -> int:
     """Create what is missing, in order, and upload the files."""
     model = "/".join(handle.split("/")[:2])
     # `models get` without -p prints the model and exits 0 when it exists. With -p,
@@ -108,7 +108,7 @@ def publish_with_cli(handle: str, folder: Path, notes: str) -> int:
     else:
         print(f"Creating the model {model}.")
         status = kaggle_cli.run_wrapped(
-            ["models", "create", "-p", str(folder)], tool="models.create"
+            ["models", "create", "-p", str(folder)], tool="models.create", confirmed=confirmed
         )
         if status != 0:
             return status
@@ -132,11 +132,13 @@ def publish_with_cli(handle: str, folder: Path, notes: str) -> int:
                 "zip",
             ],
             tool="models.versions.create",
+            confirmed=confirmed,
         )
     print(f"Creating the variation {handle}; the files become its version 1.")
     return kaggle_cli.run_wrapped(
         ["models", "variations", "create", "-p", str(folder), "--dir-mode", "zip"],
         tool="models.variations.create",
+        confirmed=confirmed,
     )
 
 
@@ -204,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.via == "cli":
         if not kaggle_cli.installed():
             return script.missing_package("kaggle", "--via cli")
-        status = publish_with_cli(args.handle, folder, notes)
+        status = publish_with_cli(args.handle, folder, notes, confirmed=args.yes)
         if status != 0:
             return status
     else:

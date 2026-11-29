@@ -109,7 +109,7 @@ def code_file(folder: Path, metadata: dict) -> Path | int:
     return path
 
 
-def push(folder: Path, *, no_run: bool = False) -> tuple[int, str | None]:
+def push(folder: Path, *, confirmed: bool, no_run: bool = False) -> tuple[int, str | None]:
     """Push after confirmation and return the version reported by the CLI."""
     if not kaggle_cli.installed():
         return script.missing_package("kaggle", "pushing a notebook"), None
@@ -118,7 +118,7 @@ def push(folder: Path, *, no_run: bool = False) -> tuple[int, str | None]:
     args = ["kernels", "push", "-p", str(folder)]
     if no_run:
         args.append("--no-run")
-    result = kaggle_cli.run(args)
+    result = kaggle_cli.run(args, confirmed=confirmed)
     status = kaggle_cli.print_result(result, tool="kernels.push")
     versions = PUSH_VERSION.findall(result.stdout)
     return status, versions[0] if status == 0 and len(versions) == 1 else None
@@ -149,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
         return gate
 
     credentials.load_configured_env_file()
-    status, version = push(folder, no_run=args.no_run)
+    status, version = push(folder, confirmed=args.yes, no_run=args.no_run)
     if status != 0:
         return status
     if args.no_run:

@@ -2,7 +2,7 @@
 
 Earns badges via kagglehub and kaggle-cli in a single session:
   - Python Coder, R Coder, API Notebook Creator, Utility Scripter
-  - Code Uploader, Code Forker, Code Tagger
+  - Code Uploader, Code Tagger
   - Dataset Creator, API Dataset Creator, Dataset Tagger, Dataset Documenter
   - Model Creator, API Model Creator, Model Variation Creator, Model Tagger, Model Documenter
 """
@@ -159,74 +159,6 @@ def _create_utility_script(username: str) -> bool:
     except Exception as e:
         print(f"  [FAIL] Utility script: {e}")
         set_status("utility_scripter", "failed", str(e))
-        return False
-
-
-def _fork_notebook(username: str) -> bool:
-    """Fork a public notebook to earn Code Forker."""
-    if not should_attempt("code_forker"):
-        return True
-
-    set_status("code_forker", "attempting")
-    try:
-        # List public notebooks and pick one to fork
-        # We'll fork a simple well-known public notebook
-        fork_slug = resource_name("forked-nb")
-
-        # Use kaggle API to fork — pull a simple public kernel first
-        # Then re-push as a fork
-        tmp = make_temp_dir("-fork")
-        result = run_kaggle_cli(
-            ["kernels", "pull", "alexisbcook/titanic-tutorial", "-p", str(tmp)],
-            check=False,
-        )
-
-        if result.returncode != 0:
-            # Try another well-known notebook
-            result = run_kaggle_cli(
-                ["kernels", "pull", "dansbecker/your-first-machine-learning-model", "-p", str(tmp)],
-                check=False,
-            )
-
-        if result.returncode != 0:
-            print("  [SKIP] Could not pull a public notebook to fork")
-            set_status("code_forker", "skipped", "no public notebook available")
-            return False
-
-        # Find the pulled file
-        pulled_files = list(tmp.glob("*.py")) + list(tmp.glob("*.ipynb"))
-        if not pulled_files:
-            set_status("code_forker", "skipped", "no files pulled")
-            return False
-
-        code_file = pulled_files[0]
-
-        metadata = {
-            "id": f"{username}/{fork_slug}",
-            "title": fork_slug,
-            "code_file": code_file.name,
-            "language": "python",
-            "kernel_type": "script" if code_file.suffix == ".py" else "notebook",
-            "is_private": True,
-            "enable_gpu": False,
-            "enable_tpu": False,
-            "enable_internet": False,
-            "keywords": ["kaggle-badges", "forked"],
-            "dataset_sources": [],
-            "kernel_sources": [],
-            "competition_sources": [],
-            "model_sources": [],
-        }
-        (tmp / "kernel-metadata.json").write_text(json.dumps(metadata, indent=2))
-
-        run_kaggle_cli(["kernels", "push", "-p", str(tmp)])
-        print(f"  [OK] Notebook forked: {fork_slug}")
-        set_status("code_forker", "earned", f"forked={fork_slug}")
-        return True
-
-    except Exception as e:
-        print(f"  [FAIL] Fork notebook: {e}")
-        set_status("code_forker", "failed", str(e))
         return False
 
 
@@ -682,7 +614,6 @@ def run(username: str) -> tuple[int, int]:
         ("Python notebook", _create_python_notebook),
         ("R notebook", _create_r_notebook),
         ("Utility script", _create_utility_script),
-        ("Fork notebook", _fork_notebook),
         ("Tag notebook", _tag_notebook),
         ("Create dataset", _create_dataset),
         ("Tag dataset", _tag_dataset),

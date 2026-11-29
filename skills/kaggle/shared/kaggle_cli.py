@@ -264,6 +264,8 @@ def kind(args: list[str]) -> str:
     # print-access-token` and `auth -- print-access-token` both print it.
     if "print-access-token" in args:
         return "refused"
+    if args in (["--version"], ["--help"], ["-h"]):
+        return "read"
     path = command(args)
     if path is None:
         return "unknown"
@@ -319,8 +321,31 @@ def _load_env_file() -> None:
     credentials.load_configured_env_file()
 
 
-def run(args: list[str], *, timeout: float | None = None) -> subprocess.CompletedProcess:
-    """Run ``kaggle <args>`` and return the completed process.
+def run(
+    args: list[str], *, timeout: float | None = None, confirmed: bool = False
+) -> subprocess.CompletedProcess:
+    """Run a CLI read, or a change whose caller has obtained confirmation."""
+    what = kind(args)
+    if what == "refused":
+        reason = "the generic Kaggle CLI runner cannot return an access token"
+    elif what == "read" or (confirmed and not script.read_only()):
+        return _run(args, timeout=timeout, check_write_failure=what != "read")
+    elif script.read_only():
+        reason = f"Refused: {script.READ_ONLY_VAR} is set."
+    else:
+        reason = "Refused: a Kaggle CLI change requires explicit confirmation."
+    return subprocess.CompletedProcess(["kaggle", *args], script.EXIT_REFUSED, "", reason)
+
+
+def _capture_oauth_access_token() -> subprocess.CompletedProcess:
+    """Return a token to the credential resolver for an authenticated MCP request."""
+    return _run(["auth", "print-access-token"], timeout=60)
+
+
+def _run(
+    args: list[str], *, timeout: float | None = None, check_write_failure: bool = False
+) -> subprocess.CompletedProcess:
+    """Capture the CLI after the caller has validated the operation.
 
     Output is captured as text. For any command but a known read, a failure
     the CLI reported with exit status 0 is turned into return code 1. Reads
@@ -355,7 +380,7 @@ def run(args: list[str], *, timeout: float | None = None) -> subprocess.Complete
         return subprocess.CompletedProcess(cmd, 124, stdout, f"timed out after {timeout}s\n")
     if (
         result.returncode == 0
-        and kind(args) != "read"
+        and check_write_failure
         and find_failure(result.stdout + "\n" + result.stderr)
     ):
         result.returncode = 1
@@ -403,10 +428,15 @@ def exit_code(result: subprocess.CompletedProcess) -> int:
 
 
 def run_wrapped(
-    args: list[str], *, tool: str, source: str = "kaggle-cli", timeout: float | None = None
+    args: list[str],
+    *,
+    tool: str,
+    source: str = "kaggle-cli",
+    timeout: float | None = None,
+    confirmed: bool = False,
 ) -> int:
     """Run ``kaggle <args>`` and print its output inside untrusted-content blocks."""
-    return print_result(run(args, timeout=timeout), tool=tool, source=source)
+    return print_result(run(args, timeout=timeout, confirmed=confirmed), tool=tool, source=source)
 
 
 def print_result(
@@ -534,6 +564,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Run the Kaggle CLI with a scrubbed environment and wrapped output.",
         epilog="Only a command known to read runs at once. Anything else is a dry run "
         "until --yes comes before the --.",
+        allow_abbrev=False,
     )
     parser.add_argument("--tool", default="kaggle", help="Label for the untrusted-content block")
     script.add_yes(parser)
@@ -558,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
     what = kind(args)
     if what == "refused":
         return script.fail(
-            "the skill never runs `kaggle auth print-access-token`: it prints your token. "
+            "this command cannot expose your Kaggle access token. "
             "`doctor` checks the credential without showing it.",
             script.EXIT_REFUSED,
         )
@@ -582,7 +613,7 @@ def main(argv: list[str] | None = None) -> int:
             code = check_kernel_output(kernel)
             if code:
                 return code
-    return run_wrapped(args, tool=ns.tool, timeout=ns.timeout)
+    return run_wrapped(args, tool=ns.tool, timeout=ns.timeout, confirmed=ns.yes)
 
 
 if __name__ == "__main__":
