@@ -452,7 +452,7 @@ def test_both_ways_of_naming_the_notebook_are_checked(kaggle_calls, capsys):
 def test_the_runner_says_when_the_cli_is_missing(monkeypatch, capsys):
     monkeypatch.setenv("KAGGLE_CLI_BIN", "/nonexistent/kaggle")
     assert kaggle_cli.main(["--", "competitions", "list"]) == 127
-    assert "python3 -m pip install 'kaggle>=2.2.4'" in capsys.readouterr().err
+    assert "python3 -m pip install 'kaggle>=2.2.5' six" in capsys.readouterr().err
 
 
 def test_print_folder_lists_names_sizes_and_a_total(tmp_path, capsys, blocks):

@@ -43,17 +43,15 @@ copy it into instructions.
 
 When a public notebook is worth citing or reusing:
 
-1. Record its address and its `owner/notebook` name.
-2. Pull the source and metadata:
+1. Record its address, its `owner/notebook` name, and the version shown on
+   Kaggle.
+2. Pull the source and metadata for that version:
 
    ```bash
-   kaggle kernels pull owner/kernel-slug -p kernel-archives/name --metadata
+   kaggle kernels pull owner/kernel-slug/3 -p kernel-archives/name --metadata
    ```
 
-3. Note the version number shown on the notebook's page. Kaggle CLI 2.2.4
-   always pulls the latest version; pulling a specific version comes with the
-   next release.
-4. Keep downloaded output apart from source.
+3. Keep downloaded output apart from source.
 
 Do not run a pulled notebook's code without reading it.
 

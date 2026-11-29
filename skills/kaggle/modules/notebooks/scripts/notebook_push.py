@@ -17,6 +17,7 @@ the run and fetch its output, use the notebook-run or notebook-wait command.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -26,6 +27,10 @@ sys.path.insert(0, str(SKILL_ROOT))
 from shared import credentials, kaggle_cli, notebook, preflight, script  # noqa: E402
 
 GPU_WORDS = ("gpu", "nvidia")
+PUSH_VERSION = re.compile(
+    r"^Kernel version ([1-9][0-9]*) successfully (?:pushed|saved without running)\.",
+    re.MULTILINE,
+)
 SOURCES = (
     ("competition_sources", "competition data"),
     ("dataset_sources", "datasets"),
@@ -104,13 +109,19 @@ def code_file(folder: Path, metadata: dict) -> Path | int:
     return path
 
 
-def push(folder: Path) -> int:
-    """Run ``kaggle kernels push``. The caller has confirmed."""
+def push(folder: Path, *, no_run: bool = False) -> tuple[int, str | None]:
+    """Push after confirmation and return the version reported by the CLI."""
     if not kaggle_cli.installed():
-        return script.missing_package("kaggle", "pushing a notebook")
+        return script.missing_package("kaggle", "pushing a notebook"), None
     if credentials.resolve() is None:
-        return script.no_credential("pushing a notebook")
-    return kaggle_cli.run_wrapped(["kernels", "push", "-p", str(folder)], tool="kernels.push")
+        return script.no_credential("pushing a notebook"), None
+    args = ["kernels", "push", "-p", str(folder)]
+    if no_run:
+        args.append("--no-run")
+    result = kaggle_cli.run(args)
+    status = kaggle_cli.print_result(result, tool="kernels.push")
+    versions = PUSH_VERSION.findall(result.stdout)
+    return status, versions[0] if status == 0 and len(versions) == 1 else None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -120,6 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         epilog="Starts a run on Kaggle. Needs the Kaggle CLI and a credential.",
     )
     parser.add_argument("dir", help="Folder with the notebook and its kernel-metadata.json")
+    parser.add_argument("--no-run", action="store_true", help="Save a new version without a run")
     script.add_yes(parser)
     args = parser.parse_args(argv)
     folder = Path(args.dir)
@@ -128,17 +140,25 @@ def main(argv: list[str] | None = None) -> int:
     if isinstance(planned, int):
         return planned
     slug, details, cost = planned
-    gate = script.write_gate(
-        args.yes, action="push a notebook version and run it", details=details, cost=cost
-    )
+    action = "push a notebook version and run it"
+    if args.no_run:
+        action = "save a notebook version without running it"
+        cost = "creates a version and uses no accelerator time"
+    gate = script.write_gate(args.yes, action=action, details=details, cost=cost)
     if gate is not None:
         return gate
 
     credentials.load_configured_env_file()
-    status = push(folder)
+    status, version = push(folder, no_run=args.no_run)
     if status != 0:
         return status
-    print(f"Pushed {slug}. It is running on Kaggle; wait for it with: notebook-wait {slug}")
+    if args.no_run:
+        suffix = f" version {version}" if version else ""
+        print(f"Saved {slug}{suffix} without running it.")
+    elif version:
+        print(f"Pushed {slug}. Wait for version {version} with: notebook-wait {slug}/{version}")
+    else:
+        print(f"Pushed {slug}. The CLI did not report a version; check Kaggle for the run.")
     return script.EXIT_OK
 
 

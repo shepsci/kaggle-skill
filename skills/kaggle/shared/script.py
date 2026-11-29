@@ -43,8 +43,8 @@ PART = r"[A-Za-z0-9][A-Za-z0-9._-]*"
 _PART_RE = re.compile(PART)
 
 PACKAGES = {
-    "kaggle": "kaggle>=2.2.4",
-    "kagglehub": "kagglehub>=1.0.2",
+    "kaggle": "kaggle>=2.2.5",
+    "kagglehub": "kagglehub>=1.0.3",
 }
 NO_CREDENTIAL_HELP = (
     "no Kaggle credential was found. Sign in with `kaggle auth login`, set KAGGLE_API_TOKEN, "
@@ -64,13 +64,18 @@ def warn(message: str) -> None:
 
 def missing_package(name: str, purpose: str = "") -> int:
     """Say which package is missing and how to install it. Returns exit code 127."""
-    spec = PACKAGES.get(name, name)
     reason = f" (needed for {purpose})" if purpose else ""
     return fail(
         f"the Python package '{name}' is not installed{reason}. "
-        f"Install it with: python3 -m pip install '{spec}'",
+        f"Install it with: {install_command(name)}",
         EXIT_NOT_INSTALLED,
     )
+
+
+def install_command(name: str, *, upgrade: bool = False) -> str:
+    option = " --upgrade" if upgrade else ""
+    extra = " six" if name == "kaggle" else ""
+    return f"python3 -m pip install{option} '{PACKAGES.get(name, name)}'{extra}"
 
 
 def no_credential(what: str = "this command") -> int:

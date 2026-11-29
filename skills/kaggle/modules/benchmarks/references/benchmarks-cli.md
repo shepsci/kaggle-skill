@@ -7,7 +7,7 @@ Sources adapted from:
 - Kaggle benchmark-writing guidance: https://github.com/Kaggle/kaggle-skills
 
 Use `kaggle benchmarks` (alias `kaggle b`) for Kaggle-hosted benchmark tasks.
-It needs `kaggle>=2.2.4` and Python 3.11 or later. Writing tasks locally also
+It needs `kaggle>=2.2.5` and Python 3.11 or later. Writing tasks locally also
 needs the `kaggle-benchmarks` library, 0.6 or later.
 
 For how to write a good task, use Kaggle's own skills: `write-kaggle-benchmarks`

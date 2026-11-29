@@ -2,10 +2,10 @@
 name: kaggle
 description: "Unified Kaggle skill. Use when the user explicitly mentions Kaggle, kaggle.com, a Kaggle URL, Kaggle competitions, Kaggle datasets/models/notebooks, Kaggle forums/discussions/writeups, Kaggle benchmarks, hackathons hosted on Kaggle, Kaggle badges, or Kaggle account setup. Do not use for generic ML, GPU/TPU, notebook, dataset, benchmark, or data-science tasks unless the user clearly ties them to Kaggle."
 license: MIT
-compatibility: "Python 3.11+. Public reads need nothing else. Downloads, submissions, notebooks and publishing need the pip packages kaggle>=2.2.4 and kagglehub>=1.0.2. Optional: kaggle-benchmarks>=0.6 for writing benchmark tasks locally. Needs outbound HTTPS to www.kaggle.com, api.kaggle.com and storage.googleapis.com."
+compatibility: "Python 3.11+. Public reads need nothing else. Downloads, submissions, notebooks and publishing need the pip packages kaggle>=2.2.5, six and kagglehub>=1.0.3. Optional: kaggle-benchmarks>=0.6.3 for writing benchmark tasks locally. Needs outbound HTTPS to www.kaggle.com, api.kaggle.com and storage.googleapis.com."
 metadata:
   author: shepsci
-  version: "3.0.1"
+  version: "3.0.2"
   openclaw:
     homepage: https://github.com/shepsci/kaggle-skill
     primaryEnv: KAGGLE_API_TOKEN
@@ -67,13 +67,14 @@ competition is a slug (`titanic`) or its URL.
 | The leaderboard, the gap to the medal lines, what moved | `leaderboard <competition>` |
 | The competition's data | `download <competition> [dir] --unzip` |
 | Whether a submission file is well formed | `validate <competition> <file>` |
-| To submit | `submit <competition> <file> -m "message"` (its dry run checks the file too), then `watch <competition>` |
+| To submit | `submit <competition> <file> -m "message"` (dry run first), then `watch <competition> --ref <submission-id>` |
 | What was submitted and how it scored | `ledger` |
 | A simulation submission's games | `episodes <submission id>` |
 | A hackathon's pages, its writeups | `hackathon <competition>`, `writeups <competition> --winners` |
 | A dataset or a model | `dataset-download owner/name [dir]`, `model-download owner/model/framework/variation [dir]` |
 | To publish a dataset or a model | `dataset-publish owner/name <dir>`, `model-publish <handle> <dir>` |
-| To run a notebook on Kaggle | `notebook-run <dir>`; `notebook-wait owner/name` |
+| To run a notebook on Kaggle | `notebook-run <dir>`; `notebook-wait owner/name/version` |
+| Save a notebook version without running it | `notebook-push <dir> --no-run` (dry run first) |
 | Setup problems | `doctor`; `credentials --verify` |
 | Anything else the Kaggle CLI does | `cli -- <kaggle arguments>` |
 

@@ -5,14 +5,14 @@
     python3 tools/mcp_snapshot.py --update    # rewrite the snapshot from the live server
 
 `tools/list` needs no credentials, so this runs anywhere. The snapshot keeps
-each tool's name and argument names; that is what the reference docs and the
-scripts depend on.
+each tool's name and argument names, plus a fingerprint of its input schema.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -24,22 +24,48 @@ from shared import untrusted  # noqa: E402
 from shared.mcp_client import MCP_ENDPOINT, mcp_list_tools  # noqa: E402
 
 SNAPSHOT = REPO_ROOT / "tests" / "fixtures" / "mcp_tools_snapshot.json"
+SCHEMA_ANNOTATIONS = {"description", "title", "examples", "$comment", "deprecated"}
+SCHEMA_MAPS = {"properties", "patternProperties", "$defs", "definitions", "dependentSchemas"}
+
+
+def _schema_value(value):
+    if isinstance(value, dict):
+        result = {}
+        for key, item in value.items():
+            if key in SCHEMA_ANNOTATIONS:
+                continue
+            if key in SCHEMA_MAPS and isinstance(item, dict):
+                result[key] = {name: _schema_value(child) for name, child in item.items()}
+            elif key in {"enum", "const", "default"}:
+                result[key] = item
+            else:
+                result[key] = _schema_value(item)
+        return result
+    if isinstance(value, list):
+        return [_schema_value(item) for item in value]
+    return value
 
 
 def snapshot_from_tools(tools: list[dict]) -> dict[str, dict]:
-    """Reduce a `tools/list` result to ``{name: {wrapper, fields}}``.
+    """Record argument names and fingerprint the schema without prose annotations.
 
     ``wrapper`` is true when the arguments go inside a ``request`` object,
     which is every tool except ``authorize``.
     """
     snapshot: dict[str, dict] = {}
     for tool in sorted(tools, key=lambda t: t.get("name", "")):
-        properties = (tool.get("inputSchema") or {}).get("properties") or {}
+        schema = tool.get("inputSchema") or {}
+        properties = schema.get("properties") or {}
         if "request" in properties:
             fields = sorted((properties["request"].get("properties") or {}).keys())
-            snapshot[tool["name"]] = {"wrapper": True, "fields": fields}
         else:
-            snapshot[tool["name"]] = {"wrapper": False, "fields": sorted(properties.keys())}
+            fields = sorted(properties)
+        canonical = json.dumps(_schema_value(schema), sort_keys=True, separators=(",", ":"))
+        snapshot[tool["name"]] = {
+            "wrapper": "request" in properties,
+            "fields": fields,
+            "schema_sha256": hashlib.sha256(canonical.encode()).hexdigest(),
+        }
     return snapshot
 
 
@@ -60,6 +86,8 @@ def diff(old: dict[str, dict], new: dict[str, dict]) -> list[str]:
             changes.append(f"{name}: new fields {', '.join(added)}")
         if removed:
             changes.append(f"{name}: removed fields {', '.join(removed)}")
+        if not added and not removed and before.get("schema_sha256") != after.get("schema_sha256"):
+            changes.append(f"{name}: input schema changed")
     return changes
 
 

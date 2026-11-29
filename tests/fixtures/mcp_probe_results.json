@@ -1,5 +1,5 @@
 {
- "probed": "2026-09-30",
+ "probed": "2026-11-29",
  "identities": [
   "anonymous",
   "oauth",
@@ -11,6 +11,10 @@
    "note": "not probed: starts a sign-in flow"
   },
   "cancel_notebook_session": {
+   "kind": "write",
+   "note": "not probed: changes something on Kaggle"
+  },
+  "create_benchmark_arena_settings": {
    "kind": "write",
    "note": "not probed: changes something on Kaggle"
   },
@@ -88,6 +92,12 @@
    "oauth": "ok",
    "api_token": "ok"
   },
+  "get_benchmark_arena_settings": {
+   "kind": "read",
+   "anonymous": "unauthenticated",
+   "oauth": "error: Permission 'benchmarkVersions.update' was denied",
+   "api_token": "error: Permission 'benchmarkVersions.update' was denied"
+  },
   "get_benchmark_leaderboard": {
    "kind": "read",
    "anonymous": "ok",
@@ -144,15 +154,11 @@
   },
   "get_episode_agent_logs": {
    "kind": "read",
-   "anonymous": "unauthenticated",
-   "oauth": "ok",
-   "api_token": "ok"
+   "note": "not probed: needs a simulation episode id"
   },
   "get_episode_replay": {
    "kind": "read",
-   "anonymous": "unauthenticated",
-   "oauth": "ok",
-   "api_token": "ok"
+   "note": "not probed: needs a simulation episode id"
   },
   "get_forum": {
    "kind": "read",
@@ -231,6 +237,12 @@
    "anonymous": "ok",
    "oauth": "ok",
    "api_token": "ok"
+  },
+  "list_benchmark_arena_combinations": {
+   "kind": "read",
+   "anonymous": "unauthenticated",
+   "oauth": "error: Permission 'benchmarkVersions.update' was denied",
+   "api_token": "error: Permission 'benchmarkVersions.update' was denied"
   },
   "list_competition_data_files": {
    "kind": "read",
@@ -385,6 +397,14 @@
    "note": "not probed: changes something on Kaggle"
   },
   "submit_to_competition": {
+   "kind": "write",
+   "note": "not probed: changes something on Kaggle"
+  },
+  "update_benchmark_arena_combinations": {
+   "kind": "write",
+   "note": "not probed: changes something on Kaggle"
+  },
+  "update_benchmark_arena_settings": {
    "kind": "write",
    "note": "not probed: changes something on Kaggle"
   },

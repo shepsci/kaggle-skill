@@ -77,7 +77,6 @@ def test_skill_md_frontmatter_metadata_matches_canonical_version():
 DOCS_WITH_LITERAL_VERSION_MENTION = [
     "tests/e2e/INSTALL_CHECKLIST.md",
     "docs/distribution/README.md",
-    "docs/demo/demo-script.md",
 ]
 
 

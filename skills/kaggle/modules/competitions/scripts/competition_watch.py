@@ -47,6 +47,15 @@ def read(slug: str, token: str, ref: int | None):
     if ref is None:
         rows, result = competition.fetch_submissions(slug, token, limit=1)
         return (rows[0] if rows else None), result, True
+    # A confirmed local upload already ties the returned ID to the competition.
+    if any(
+        entry.get("event") == "submit"
+        and entry.get("ref_source") == "kaggle-cli"
+        and entry.get("ref") == ref
+        for entry in ledger.submissions(slug)
+    ):
+        row, result = competition.fetch_submission(ref, token)
+        return row, result, True
     rows, result = competition.fetch_submissions(slug, token, limit=LISTED)
     if result.ok:
         for row in rows:

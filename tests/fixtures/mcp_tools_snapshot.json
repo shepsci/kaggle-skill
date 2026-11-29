@@ -1,24 +1,39 @@
 {
  "endpoint": "https://www.kaggle.com/mcp",
- "captured": "2026-09-30",
- "count": 71,
+ "captured": "2026-11-29",
+ "count": 76,
  "tools": {
   "authorize": {
    "wrapper": false,
-   "fields": []
+   "fields": [],
+   "schema_sha256": "efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49"
   },
   "cancel_notebook_session": {
    "wrapper": true,
    "fields": [
     "kernelSessionId"
-   ]
+   ],
+   "schema_sha256": "5f38218e68001dd98e6e42ba68d124c204408b21b5de189b605f15afdb91632d"
+  },
+  "create_benchmark_arena_settings": {
+   "wrapper": true,
+   "fields": [
+    "benchmarkSlug",
+    "hasVersionNumber",
+    "ownerSlug",
+    "settings",
+    "versionNumber",
+    "versionNumberNullable"
+   ],
+   "schema_sha256": "8c7817835ebcad95755fbeacf8e6de85015475edda69da9836a05ab375f24c52"
   },
   "create_benchmark_task_from_prompt": {
    "wrapper": true,
    "fields": [
     "assertionDescription",
     "taskDescription"
-   ]
+   ],
+   "schema_sha256": "3fd511c966864696158b4a137254123f777504dc005ee8cd68f9fb72fbe804ef"
   },
   "create_code_competition_submission": {
    "wrapper": true,
@@ -35,7 +50,8 @@
     "kernelVersionNullable",
     "submissionDescription",
     "submissionDescriptionNullable"
-   ]
+   ],
+   "schema_sha256": "7d509e4f5e39473fec192e88683c8c99e4de50d1e3bb76c6c0dfadd89e30d5ab"
   },
   "create_model": {
    "wrapper": true,
@@ -56,7 +72,8 @@
     "subtitle",
     "subtitleNullable",
     "title"
-   ]
+   ],
+   "schema_sha256": "3ebb2cb910a5c86c6038c18f5e03d7365dcbb7d5067e9534451e0fdf0561a70c"
   },
   "create_notebook_session": {
    "wrapper": true,
@@ -77,32 +94,37 @@
     "machineShape",
     "machineShapeNullable",
     "slug"
-   ]
+   ],
+   "schema_sha256": "121af86c2bb98e10a574e8d1ee254a3b42bbbdfb34efb49d4af5e4c7c1434c4c"
   },
   "download_competition_data_file": {
    "wrapper": true,
    "fields": [
     "competitionName",
     "fileName"
-   ]
+   ],
+   "schema_sha256": "16394dcff4d71368a9625e387f3d819fd62710456d6345b055ab1c21515330f6"
   },
   "download_competition_data_files": {
    "wrapper": true,
    "fields": [
     "competitionName"
-   ]
+   ],
+   "schema_sha256": "2a8e7b3826925bacf8566d632b8f95a68737d6fa91e8ef7b9e29de1872cfdd84"
   },
   "download_competition_leaderboard": {
    "wrapper": true,
    "fields": [
     "competitionName"
-   ]
+   ],
+   "schema_sha256": "2a8e7b3826925bacf8566d632b8f95a68737d6fa91e8ef7b9e29de1872cfdd84"
   },
   "download_competition_submission": {
    "wrapper": true,
    "fields": [
     "submissionId"
-   ]
+   ],
+   "schema_sha256": "b03d1bf3ae4c505d20f812dbb4215f7ab1c4146d65384e595566be6956c06052"
   },
   "download_dataset": {
    "wrapper": true,
@@ -119,7 +141,8 @@
     "hashLinkNullable",
     "ownerSlug",
     "raw"
-   ]
+   ],
+   "schema_sha256": "dde362456b41ef10d363c11c115d8d4a62ded4c6c4295162ccfd1d16db773e1e"
   },
   "download_hackathon_write_ups": {
    "wrapper": true,
@@ -130,7 +153,8 @@
     "competitionNameNullable",
     "hasCompetitionId",
     "hasCompetitionName"
-   ]
+   ],
+   "schema_sha256": "01f3fbfd31d49e9de0c3953eabd1b74133c62d42f2252c45a0fee32e329459d3"
   },
   "download_model_variation_version": {
    "wrapper": true,
@@ -143,7 +167,8 @@
     "path",
     "pathNullable",
     "versionNumber"
-   ]
+   ],
+   "schema_sha256": "d064512e31971131689952d0fc9d712064cd29cf764ac03fa9e0cb2c9460866f"
   },
   "download_notebook_output": {
    "wrapper": true,
@@ -156,17 +181,31 @@
     "ownerSlug",
     "versionNumber",
     "versionNumberNullable"
-   ]
+   ],
+   "schema_sha256": "cd5568af39a5add73c8ca3517ed07003c7b9583b2936d00b8c6274813211d2b6"
   },
   "download_notebook_output_zip": {
    "wrapper": true,
    "fields": [
     "kernelSessionId"
-   ]
+   ],
+   "schema_sha256": "5f38218e68001dd98e6e42ba68d124c204408b21b5de189b605f15afdb91632d"
   },
   "get_accelerator_quota": {
    "wrapper": true,
-   "fields": []
+   "fields": [],
+   "schema_sha256": "eef99cb5511aa640b1afe26e9e034b77947f245df637d6f3f76a4958ac7479aa"
+  },
+  "get_benchmark_arena_settings": {
+   "wrapper": true,
+   "fields": [
+    "benchmarkSlug",
+    "hasVersionNumber",
+    "ownerSlug",
+    "versionNumber",
+    "versionNumberNullable"
+   ],
+   "schema_sha256": "c57a99881b7048e9198f39d0880dcd819ce8e97fa8a081c0cb0d3bff6f91337f"
   },
   "get_benchmark_leaderboard": {
    "wrapper": true,
@@ -176,19 +215,22 @@
     "ownerSlug",
     "versionNumber",
     "versionNumberNullable"
-   ]
+   ],
+   "schema_sha256": "c57a99881b7048e9198f39d0880dcd819ce8e97fa8a081c0cb0d3bff6f91337f"
   },
   "get_competition": {
    "wrapper": true,
    "fields": [
     "competitionName"
-   ]
+   ],
+   "schema_sha256": "2a8e7b3826925bacf8566d632b8f95a68737d6fa91e8ef7b9e29de1872cfdd84"
   },
   "get_competition_data_files_summary": {
    "wrapper": true,
    "fields": [
     "competitionName"
-   ]
+   ],
+   "schema_sha256": "2a8e7b3826925bacf8566d632b8f95a68737d6fa91e8ef7b9e29de1872cfdd84"
   },
   "get_competition_leaderboard": {
    "wrapper": true,
@@ -203,13 +245,15 @@
     "pageSizeNullable",
     "pageToken",
     "pageTokenNullable"
-   ]
+   ],
+   "schema_sha256": "45500ffe7a0060548e7d4ed9a5cfc2af1041e535cda2f57281a1705f62310449"
   },
   "get_competition_submission": {
    "wrapper": true,
    "fields": [
     "ref"
-   ]
+   ],
+   "schema_sha256": "b2aebe30e6e7b0aed8ac34bac1dc84b2e524dd312d34d490a44e32e336af3628"
   },
   "get_dataset_files_summary": {
    "wrapper": true,
@@ -219,41 +263,47 @@
     "datasetVersionNumberNullable",
     "hasDatasetVersionNumber",
     "ownerSlug"
-   ]
+   ],
+   "schema_sha256": "0ac3b7270c4b1408c81ff0eb593f33aeb3f3961745a6ba02e72a2de3c718d43b"
   },
   "get_dataset_info": {
    "wrapper": true,
    "fields": [
     "datasetSlug",
     "ownerSlug"
-   ]
+   ],
+   "schema_sha256": "9556dbe59b050edd1eac8b0e084a46d26f694fd5b28a38d11f487b0dd15b5689"
   },
   "get_dataset_metadata": {
    "wrapper": true,
    "fields": [
     "datasetSlug",
     "ownerSlug"
-   ]
+   ],
+   "schema_sha256": "9556dbe59b050edd1eac8b0e084a46d26f694fd5b28a38d11f487b0dd15b5689"
   },
   "get_dataset_status": {
    "wrapper": true,
    "fields": [
     "datasetSlug",
     "ownerSlug"
-   ]
+   ],
+   "schema_sha256": "9556dbe59b050edd1eac8b0e084a46d26f694fd5b28a38d11f487b0dd15b5689"
   },
   "get_episode_agent_logs": {
    "wrapper": true,
    "fields": [
     "agentIndex",
     "episodeId"
-   ]
+   ],
+   "schema_sha256": "84b9d34938880b31857c8cc8e87b6fb9b1083e4ef373303e733f7a43e46934ef"
   },
   "get_episode_replay": {
    "wrapper": true,
    "fields": [
     "episodeId"
-   ]
+   ],
+   "schema_sha256": "6c84c4640419aef88615d99713a5c3e69dbb83ac08bc1690504ffbdece4d152d"
   },
   "get_forum": {
    "wrapper": true,
@@ -267,7 +317,8 @@
     "hasForumSlug",
     "hasReadMask",
     "readMask"
-   ]
+   ],
+   "schema_sha256": "e3d85f8486c3356703a18c0d1eb3a7aa7b11e9aab6fcd460de708780656eec67"
   },
   "get_forum_topic": {
    "wrapper": true,
@@ -281,27 +332,31 @@
     "readMask",
     "startingCommentId",
     "startingCommentIdNullable"
-   ]
+   ],
+   "schema_sha256": "7db770f42fe06f1a883e2fcc603d5555d93285d3dc032595f433e2bcaa90cbdc"
   },
   "get_hackathon_overview": {
    "wrapper": true,
    "fields": [
     "competitionName"
-   ]
+   ],
+   "schema_sha256": "2a8e7b3826925bacf8566d632b8f95a68737d6fa91e8ef7b9e29de1872cfdd84"
   },
   "get_hackathon_write_up": {
    "wrapper": true,
    "fields": [
     "competitionName",
     "hackathonWriteUpId"
-   ]
+   ],
+   "schema_sha256": "e909863f0c1dc7fb520e351f35167f41ad1b1f005e51755cce2da83c15317e52"
   },
   "get_model": {
    "wrapper": true,
    "fields": [
     "modelSlug",
     "ownerSlug"
-   ]
+   ],
+   "schema_sha256": "920307a8d28e296520b893fa63dc16a5d88a9e9aca50b61c6d226b3dd7bd46b9"
   },
   "get_model_variation": {
    "wrapper": true,
@@ -310,7 +365,8 @@
     "instanceSlug",
     "modelSlug",
     "ownerSlug"
-   ]
+   ],
+   "schema_sha256": "3595650a3c56474f5a1eb1dd09957fda0a7b6d40f0eae7a194a7342deb51df58"
   },
   "get_notebook_info": {
    "wrapper": true,
@@ -320,7 +376,8 @@
     "userName",
     "versionLabel",
     "versionLabelNullable"
-   ]
+   ],
+   "schema_sha256": "d9e8391f00dd446c609f1588f05959664dcf546654f395719b077a334919634c"
   },
   "get_notebook_session_status": {
    "wrapper": true,
@@ -330,13 +387,15 @@
     "userName",
     "versionLabel",
     "versionLabelNullable"
-   ]
+   ],
+   "schema_sha256": "d9e8391f00dd446c609f1588f05959664dcf546654f395719b077a334919634c"
   },
   "get_resolved_writeup_links": {
    "wrapper": true,
    "fields": [
     "writeUpId"
-   ]
+   ],
+   "schema_sha256": "6b8bc9dbfa812d494dd6afefb356cefc4d0e984721d12c2d0d69ed8957b4a5dd"
   },
   "get_user_profile": {
    "wrapper": true,
@@ -348,14 +407,16 @@
     "userIdentifierCase",
     "userName",
     "userNameNullable"
-   ]
+   ],
+   "schema_sha256": "275bcd98a1fc97ffecfbacb4d631c4588d8f8ae7eb4ef568b3a34340ff4f5617"
   },
   "get_writeup": {
    "wrapper": true,
    "fields": [
     "readMask",
     "writeUpId"
-   ]
+   ],
+   "schema_sha256": "5f74eabacdbd798f8e520b42031412f76967766d1eba21cf1acdeb61a2d635df"
   },
   "get_writeup_by_slug": {
    "wrapper": true,
@@ -372,14 +433,27 @@
     "slugAssociationCase",
     "userName",
     "userNameNullable"
-   ]
+   ],
+   "schema_sha256": "adf3302344c69a02063defd32bdae10a5687c1e5b44506988749b5b3104d1a17"
   },
   "get_writeup_by_topic": {
    "wrapper": true,
    "fields": [
     "forumTopicId",
     "readMask"
-   ]
+   ],
+   "schema_sha256": "3ca26e82661f4acf9d189376d25ad297c36c109162df8543b2ebc40873592935"
+  },
+  "list_benchmark_arena_combinations": {
+   "wrapper": true,
+   "fields": [
+    "benchmarkSlug",
+    "hasVersionNumber",
+    "ownerSlug",
+    "versionNumber",
+    "versionNumberNullable"
+   ],
+   "schema_sha256": "c57a99881b7048e9198f39d0880dcd819ce8e97fa8a081c0cb0d3bff6f91337f"
   },
   "list_competition_data_files": {
    "wrapper": true,
@@ -391,7 +465,8 @@
     "pageSizeNullable",
     "pageToken",
     "pageTokenNullable"
-   ]
+   ],
+   "schema_sha256": "8929d47c4c777416601998bb5406ca070311203edcc8b8086dae3a1e35b5a02a"
   },
   "list_competition_data_tree_files": {
    "wrapper": true,
@@ -406,7 +481,8 @@
     "pageTokenNullable",
     "path",
     "pathNullable"
-   ]
+   ],
+   "schema_sha256": "1d870af7a9e8a4393b0d2ab005b50287b228b233dec410042d383eaa779e9a6e"
   },
   "list_competition_pages": {
    "wrapper": true,
@@ -415,7 +491,8 @@
     "hasPageName",
     "pageName",
     "pageNameNullable"
-   ]
+   ],
+   "schema_sha256": "3d928a18730e80c9f44e6a9174783b6ebefe4b526f46cf324077e453fe0cdd36"
   },
   "list_competition_topics": {
    "wrapper": true,
@@ -427,7 +504,8 @@
     "pageNullable",
     "sortBy",
     "sortByNullable"
-   ]
+   ],
+   "schema_sha256": "7d000fb8f34e1d79e7230b0af0ca4dcc4f86dee276664a46f37daea94ca4109e"
   },
   "list_dataset_files": {
    "wrapper": true,
@@ -443,7 +521,8 @@
     "pageSizeNullable",
     "pageToken",
     "pageTokenNullable"
-   ]
+   ],
+   "schema_sha256": "38f0d210789ffacba56372cf3c5ed195390c382f8db199f016bd294b7c0faba4"
   },
   "list_dataset_tree_files": {
    "wrapper": true,
@@ -462,7 +541,8 @@
     "pageTokenNullable",
     "path",
     "pathNullable"
-   ]
+   ],
+   "schema_sha256": "9fa41ef811a8fc53fc6bcb8a411feb7578f8677caeadfd3d11bdbdcd01aa6756"
   },
   "list_forum_topics": {
    "wrapper": true,
@@ -482,17 +562,20 @@
     "searchQuery",
     "searchQueryNullable",
     "sortBy"
-   ]
+   ],
+   "schema_sha256": "f14447c47bae7f15c9542b912a64d17aa8c8dc7f31205b088dd1a38a01839c6b"
   },
   "list_forums": {
    "wrapper": true,
-   "fields": []
+   "fields": [],
+   "schema_sha256": "eef99cb5511aa640b1afe26e9e034b77947f245df637d6f3f76a4958ac7479aa"
   },
   "list_hackathon_tracks": {
    "wrapper": true,
    "fields": [
     "competitionName"
-   ]
+   ],
+   "schema_sha256": "2a8e7b3826925bacf8566d632b8f95a68737d6fa91e8ef7b9e29de1872cfdd84"
   },
   "list_hackathon_write_ups": {
    "wrapper": true,
@@ -530,7 +613,8 @@
     "templateNullable",
     "winner",
     "winnerNullable"
-   ]
+   ],
+   "schema_sha256": "8d9416bd8bfff2cdc562c7e1cd0d9809fab552a9d4aa40acea3a356c4d4b4dd1"
   },
   "list_model_variation_version_files": {
    "wrapper": true,
@@ -548,7 +632,8 @@
     "pageTokenNullable",
     "versionNumber",
     "versionNumberNullable"
-   ]
+   ],
+   "schema_sha256": "cc62c7fb573ef0635b27cac60de0f316e13f659ba0e291cf86153a96c34a442a"
   },
   "list_model_variation_versions": {
    "wrapper": true,
@@ -563,7 +648,8 @@
     "pageSizeNullable",
     "pageToken",
     "pageTokenNullable"
-   ]
+   ],
+   "schema_sha256": "ccd8295ef5fd521b094cb15c4a0e15107ea0a7071276308916a842c630706ea6"
   },
   "list_model_variations": {
    "wrapper": true,
@@ -576,7 +662,8 @@
     "pageSizeNullable",
     "pageToken",
     "pageTokenNullable"
-   ]
+   ],
+   "schema_sha256": "6b9d89555fcd28fcea1a282972ecbe9f96d608142cbddeda5cfd69550ecee99f"
   },
   "list_models": {
    "wrapper": true,
@@ -599,7 +686,8 @@
     "searchNullable",
     "sortBy",
     "sortByNullable"
-   ]
+   ],
+   "schema_sha256": "7bcf601d1d2098c3c2a85cce022dc90c5b5ab53eaa61c2e43ac32754ef50b483"
   },
   "list_notebook_files": {
    "wrapper": true,
@@ -615,7 +703,8 @@
     "userName",
     "versionLabel",
     "versionLabelNullable"
-   ]
+   ],
+   "schema_sha256": "5d2da472ddd266f2a933da2af4394376dc5f8792dbb029f65c0b3ecc5eb272f5"
   },
   "list_notebook_session_output": {
    "wrapper": true,
@@ -631,19 +720,22 @@
     "userName",
     "versionLabel",
     "versionLabelNullable"
-   ]
+   ],
+   "schema_sha256": "5d2da472ddd266f2a933da2af4394376dc5f8792dbb029f65c0b3ecc5eb272f5"
   },
   "list_submission_episodes": {
    "wrapper": true,
    "fields": [
     "submissionId"
-   ]
+   ],
+   "schema_sha256": "b03d1bf3ae4c505d20f812dbb4215f7ab1c4146d65384e595566be6956c06052"
   },
   "list_team_public_submissions": {
    "wrapper": true,
    "fields": [
     "teamId"
-   ]
+   ],
+   "schema_sha256": "40be8aed24da007ad9c6a73949c8eaa14ba61c1669c1d37a3ef5cb38971405f8"
   },
   "list_topic_messages": {
    "wrapper": true,
@@ -656,7 +748,8 @@
     "sortBy",
     "sortByNullable",
     "topicId"
-   ]
+   ],
+   "schema_sha256": "b94add6aa282df92c46bffa94cd54aa95a876f26d973814bfe8a111074c6bb74"
   },
   "save_notebook": {
    "wrapper": true,
@@ -719,7 +812,8 @@
     "slugNullable",
     "text",
     "textNullable"
-   ]
+   ],
+   "schema_sha256": "b284e9c3985362092880dcb3df110b3273812f4a174d6f23e81ade41779f10ad"
   },
   "search_competition_submissions": {
    "wrapper": true,
@@ -736,7 +830,8 @@
     "pageToken",
     "pageTokenNullable",
     "sortBy"
-   ]
+   ],
+   "schema_sha256": "041574bfa7e305dd6eff48e18e22da51dc5dc682c28be7182c5927432d5d1e78"
   },
   "search_competitions": {
    "wrapper": true,
@@ -762,11 +857,14 @@
     "searchNullable",
     "sortBy",
     "sortByNullable"
-   ]
+   ],
+   "schema_sha256": "fb2848b27b35eb7e05b39803b740c22e5733a9728c533ff3bafc6104cd4797ff"
   },
   "search_content": {
    "wrapper": true,
    "fields": [
+    "benchmarksOrderBy",
+    "benchmarksOrderByNullable",
     "canonicalOrderBy",
     "canonicalOrderByNullable",
     "competitionsOrderBy",
@@ -776,6 +874,7 @@
     "discussionsOrderBy",
     "discussionsOrderByNullable",
     "filters",
+    "hasBenchmarksOrderBy",
     "hasCanonicalOrderBy",
     "hasCompetitionsOrderBy",
     "hasDatasetsOrderBy",
@@ -794,7 +893,8 @@
     "skip",
     "usersOrderBy",
     "usersOrderByNullable"
-   ]
+   ],
+   "schema_sha256": "76c68de2af0b33c647e2c6d3e1b454fe1a95750f315c9163ea0d6acfde0cdccb"
   },
   "search_datasets": {
    "wrapper": true,
@@ -829,7 +929,8 @@
     "user",
     "userNullable",
     "viewed"
-   ]
+   ],
+   "schema_sha256": "00b6e618196b3654396153ee7007825082b0cf3a95d1299e3f5e01e51f8f145d"
   },
   "search_notebooks": {
    "wrapper": true,
@@ -869,7 +970,8 @@
     "sortBy",
     "user",
     "userNullable"
-   ]
+   ],
+   "schema_sha256": "8f7aa4746dec78d608526362b15230e91de2feff71f17343819354028284eacc"
   },
   "start_competition_submission_upload": {
    "wrapper": true,
@@ -880,7 +982,8 @@
     "fileName",
     "hasCompetitionName",
     "lastModifiedEpochSeconds"
-   ]
+   ],
+   "schema_sha256": "d783df9e6c4ea763c28bd6923f95680fc2aa34ce6205c90846b324c50cb77fe6"
   },
   "submit_to_competition": {
    "wrapper": true,
@@ -896,7 +999,36 @@
     "sandboxNullable",
     "submissionDescription",
     "submissionDescriptionNullable"
-   ]
+   ],
+   "schema_sha256": "94ae43b51d8f6d42a58637c9202b612a41a7e82ef090cf633a6d27d20c72ae80"
+  },
+  "update_benchmark_arena_combinations": {
+   "wrapper": true,
+   "fields": [
+    "add",
+    "addSetter",
+    "benchmarkSlug",
+    "hasVersionNumber",
+    "ownerSlug",
+    "remove",
+    "removeSetter",
+    "versionNumber",
+    "versionNumberNullable"
+   ],
+   "schema_sha256": "2e88fe530f22e36d7ae8947ab13d87d0350e3f2ae41a0f2d71bd0cdc0ff14f81"
+  },
+  "update_benchmark_arena_settings": {
+   "wrapper": true,
+   "fields": [
+    "benchmarkSlug",
+    "hasVersionNumber",
+    "ownerSlug",
+    "settings",
+    "updateMask",
+    "versionNumber",
+    "versionNumberNullable"
+   ],
+   "schema_sha256": "820b37da529f765e9cde761738ba5188cde40f04ff1ad28aed965cdcaa0f434d"
   },
   "update_dataset_metadata": {
    "wrapper": true,
@@ -904,7 +1036,8 @@
     "datasetSlug",
     "ownerSlug",
     "settings"
-   ]
+   ],
+   "schema_sha256": "aae953ba8a079c64d3d940c7322d8a005467e481cfb04b4f1047900795f1ce98"
   },
   "update_model": {
    "wrapper": true,
@@ -924,7 +1057,8 @@
     "subtitleNullable",
     "title",
     "updateMask"
-   ]
+   ],
+   "schema_sha256": "cd104bc10ef7c40ddd372370736af9651d79a9df5b68980caa5cb4d216d6dfa3"
   },
   "update_model_variation": {
    "wrapper": true,
@@ -953,7 +1087,8 @@
     "trainingDataSetter",
     "updateMask",
     "usage"
-   ]
+   ],
+   "schema_sha256": "a868b5d3608b6cf825fe5301088042dfd3e61a060315e2a2719db1de39779b5e"
   },
   "upload_dataset_file": {
    "wrapper": true,
@@ -961,7 +1096,8 @@
     "contentLength",
     "fileName",
     "lastModifiedEpochSeconds"
-   ]
+   ],
+   "schema_sha256": "3e08ce3caf5c5097b208154092225586ffc709d01e2e08c2867b81fba21e2d3a"
   }
  }
 }

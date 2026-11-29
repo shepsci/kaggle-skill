@@ -33,6 +33,16 @@ def _help(kaggle: str, path: list[str], env: dict[str, str]) -> str:
     return result.stdout + result.stderr
 
 
+def _anonymous_env(home: str) -> dict[str, str]:
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith("KAGGLE_") and k not in ("VERBOSE", "VERBOSE_OUTPUT")
+    }
+    env.update(HOME=home, USERPROFILE=home, KAGGLE_CONFIG_DIR=home, COLUMNS="250")
+    return env
+
+
 def _choices(text: str) -> list[str]:
     """Subcommand names from the usage line: ``{list,files,get} ...``."""
     usage = text.split("\n\n")[0].replace("\n", " ")
@@ -61,8 +71,8 @@ def _usage_path(text: str) -> list[str]:
     return tokens if all(re.fullmatch(r"[a-z][a-z0-9-]*", t) for t in tokens) else []
 
 
-def walk(kaggle: str) -> tuple[dict[str, list[str]], dict[str, str]]:
-    """Return ``(commands, aliases)``.
+def walk(kaggle: str) -> tuple[dict[str, list[str]], dict[str, str], list[str]]:
+    """Return ``(commands, aliases, global_flags)``.
 
     ``commands`` maps each command path to its long options, for example
     ``{"competitions submit": ["--file", ...]}``. ``aliases`` maps an alias
@@ -72,12 +82,7 @@ def walk(kaggle: str) -> tuple[dict[str, list[str]], dict[str, str]]:
     left out.
     """
     with tempfile.TemporaryDirectory() as home:
-        env = {
-            k: v
-            for k, v in os.environ.items()
-            if not k.startswith("KAGGLE_") and k not in ("VERBOSE", "VERBOSE_OUTPUT")
-        }
-        env.update(HOME=home, COLUMNS="250")
+        env = _anonymous_env(home)
         commands: dict[str, list[str]] = {}
         aliases: dict[str, str] = {}
 
@@ -95,8 +100,10 @@ def walk(kaggle: str) -> tuple[dict[str, list[str]], dict[str, str]]:
                 elif len(real) == len(child) and real[:-1] == path:
                     aliases[" ".join(child)] = " ".join(real)
 
-        visit([], _help(kaggle, [], env), 0)
-        return dict(sorted(commands.items())), dict(sorted(aliases.items()))
+        root_help = _help(kaggle, [], env)
+        visit([], root_help, 0)
+        global_flags = _flags(root_help.split("\ncommands:", 1)[0])
+        return dict(sorted(commands.items())), dict(sorted(aliases.items())), global_flags
 
 
 def resolve(
@@ -119,16 +126,29 @@ def resolve(
 
 
 def cli_version(kaggle: str) -> str:
-    result = subprocess.run(
-        [kaggle, "--version"], capture_output=True, text=True, timeout=60, check=False
-    )
-    match = re.search(r"\d+\.\d+\.\d+\S*", result.stdout + result.stderr)
-    return match.group(0) if match else "unknown"
+    with tempfile.TemporaryDirectory() as home:
+        result = subprocess.run(
+            [kaggle, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+            env=_anonymous_env(home),
+        )
+    match = re.search(r"^Kaggle (?:CLI|API) (\S+)", result.stdout + result.stderr, re.MULTILINE)
+    return match.group(1) if result.returncode == 0 and match else "unknown"
 
 
 def diff(old: dict, new: dict) -> list[str]:
     """Differences between two snapshots (``{"commands": ..., "aliases": ...}``)."""
     changes: list[str] = []
+    old_global, new_global = set(old.get("global_flags", [])), set(new.get("global_flags", []))
+    if new_global - old_global:
+        changes.append(f"kaggle: new global options {' '.join(sorted(new_global - old_global))}")
+    if old_global - new_global:
+        changes.append(
+            f"kaggle: removed global options {' '.join(sorted(old_global - new_global))}"
+        )
     before, after = old["commands"], new["commands"]
     for name in sorted(set(after) - set(before)):
         changes.append(f"added command: kaggle {name}")
@@ -146,6 +166,9 @@ def diff(old: dict, new: dict) -> list[str]:
         changes.append(f"added alias: kaggle {name} -> kaggle {new_aliases[name]}")
     for name in sorted(set(old_aliases) - set(new_aliases)):
         changes.append(f"removed alias: kaggle {name}")
+    for name in sorted(old_aliases.keys() & new_aliases.keys()):
+        if old_aliases[name] != new_aliases[name]:
+            changes.append(f"changed alias: kaggle {name} -> kaggle {new_aliases[name]}")
     return changes
 
 
@@ -163,14 +186,26 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         version = cli_version(args.kaggle)
-        commands, aliases = walk(args.kaggle)
+        commands, aliases, global_flags = walk(args.kaggle)
     except FileNotFoundError:
         print("error: kaggle executable not found", file=sys.stderr)
         return 2
-    if not commands:
-        print("error: could not read the CLI's help", file=sys.stderr)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"error: could not start or read the CLI ({type(exc).__name__})", file=sys.stderr)
         return 2
-    live = {"kaggle_version": version, "commands": commands, "aliases": aliases}
+    if version == "unknown" or not commands:
+        print(
+            "error: could not read Kaggle CLI version or help; run kaggle --version in the "
+            "same environment, and check that six is installed for 2.2.5",
+            file=sys.stderr,
+        )
+        return 2
+    live = {
+        "kaggle_version": version,
+        "global_flags": global_flags,
+        "commands": commands,
+        "aliases": aliases,
+    }
 
     if args.update:
         SNAPSHOT.write_text(json.dumps(live, indent=1) + "\n")

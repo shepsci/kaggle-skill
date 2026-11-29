@@ -36,6 +36,25 @@ if classify_result(response) == "ok":
 The Kaggle CLI has the same data: `kaggle benchmarks leaderboard
 kaggle/icml-2025-experts --show`.
 
+## Benchmark Arena
+
+Use `get_benchmark_arena_settings` to read voting and gallery configuration,
+and `list_benchmark_arena_combinations` to list opted-in task and candidate
+pairs. Both take an `ownerSlug`, `benchmarkSlug`, and optional `versionNumber`
+inside `request`. For `kaggle/game-arena`, both required sign-in and
+`benchmarkVersions.update`.
+
+`create_benchmark_arena_settings`, `update_benchmark_arena_settings` and
+`update_benchmark_arena_combinations` change the arena and require
+confirmation. The settings calls take `settings`, and the update can use
+`updateMask.paths`. The combinations call takes `add` or `remove` entries
+with a task version and a candidate. These writes were inspected by schema.
+
+For discovery, `search_content` supports `benchmarksOrderBy` with `Relevance`
+or `Hotness`. Benchmark-only requests can still return other document types.
+If you need a benchmark-only list, keep results with `document_type` equal to
+`BENCHMARK`.
+
 ## `create_benchmark_task_from_prompt` (write)
 
 Creates a benchmark task on the account from two texts: `taskDescription` and

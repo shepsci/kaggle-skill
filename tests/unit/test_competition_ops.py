@@ -663,9 +663,12 @@ def test_the_submit_dry_run_checks_the_file(
     assert "PASS  rows: 3" in blocks(out)[0].body
     assert "file check:  all 5 passed" in out
     code, out, _ = run_main(mod, "titanic", "short.csv", "-m", "x")
-    assert code == 0 and "file check:  2 of 5 FAILED (above): Kaggle may reject the file" in out
+    assert code == 1 and "file check:  2 of 5 FAILED (above)" in out
     code, out, _ = run_main(mod, "titanic", "short.csv", "-m", "x", "--sample", "good.csv")
     assert "Checked short.csv against the sample good.csv" in blocks(out)[0].body
+    code, out, err = run_main(mod, "titanic", "short.csv", "--sample", "good.csv", "--yes")
+    assert code == 1 and "validation failed" in err and "This cannot be done" in out
+    assert calls() == []
 
 
 def test_submit_with_yes_submits_and_records(
@@ -675,13 +678,14 @@ def test_submit_with_yes_submits_and_records(
     calls = kaggle_calls(
         'case "$1 $2" in\n'
         '  "competitions submission-limits") echo \'{"numTotal": 1, "numAllowedNow": 9}\' ;;\n'
-        '  "competitions submit") echo "Successfully submitted to Titanic" ;;\n'
+        '  "competitions submit") echo "Successfully submitted to Titanic"; '
+        'echo "Submission ref: 777" ;;\n'
         "esac\n"
     )
-    fake_mcp(
+    mcp = fake_mcp(
         {
             "get_competition": {**FACTS, "max_daily_submissions": 10},
-            "search_competition_submissions": {"submissions": [_submission(777, "")]},
+            "search_competition_submissions": {"submissions": [_submission(888, "")]},
         },
         token="KGAT_test",
     )
@@ -706,10 +710,24 @@ def test_submit_with_yes_submits_and_records(
     assert "Confirmed with --yes: submit to a competition" in out
     assert "Successfully submitted" in blocks(out)[0].body
     assert "Submitted as submission 777. Recorded in .kaggle-skill/ledger.jsonl." in out
+    assert "watch titanic --ref 777" in out
+    assert all(call.tool != "search_competition_submissions" for call in mcp.calls)
     [row] = ledger.read()
     assert row["event"] == "submit" and row["ref"] == 777 and row["expected"] == 0.77
     assert row["competition"] == "titanic" and row["message"] == "-first try"
     assert row["bytes"] == 14 and len(row["sha256"]) == 64
+
+
+def test_submit_blocks_confirmed_zero_quota(
+    load, run_main, fake_mcp, kaggle_calls, submission, monkeypatch
+):
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_test")
+    calls = kaggle_calls('echo \'{"numTotal": 4, "numAllowedNow": 0}\'\n')
+    fake_mcp({"get_competition": {**FACTS, "is_kernels_submissions_only": False}})
+    code, _, err = run_main(load("competition_submit"), "titanic", submission, "--yes")
+    assert code == 1 and "no submissions left" in err
+    assert all(call[1] != "submit" for call in calls())
+    assert ledger.read() == []
 
 
 def test_a_rejected_submission_is_a_failure_and_is_not_recorded(
@@ -745,8 +763,9 @@ def test_submit_a_notebook_version(load, run_main, fake_mcp, kaggle_calls, monke
     code, out, _ = run_main(mod, *argv)
     assert code == 0 and "notebook:    me/my-notebook, version 12" in out
     assert "output file: submission.csv" in out
-    code, _, _ = run_main(mod, *argv, "--yes")
+    code, _, err = run_main(mod, *argv, "--yes")
     assert code == 0
+    assert "ledger entry is unlinked" in err
     assert calls()[-1] == [
         "competitions",
         "submit",
@@ -760,6 +779,7 @@ def test_submit_a_notebook_version(load, run_main, fake_mcp, kaggle_calls, monke
         "--message=v12",
     ]
     assert ledger.read()[0]["notebook"] == "me/my-notebook"
+    assert "ref" not in ledger.read()[0]
     assert run_main(mod, "rsna-knee", "--notebook", "me/nb")[0] == 2, "--version is required"
     assert run_main(mod, "rsna-knee", "--notebook", "bad name", "--version", "1")[0] == 2
 
@@ -842,6 +862,17 @@ def test_watch_times_out_while_pending(watch, fake_mcp, run_main):
     assert code == 124 and "Still pending after 60s" in err
     assert ledger.read() == []
     assert run_main(watch, "titanic", "--timeout", "0")[0] == 124
+
+
+def test_watch_records_an_exact_cli_ref_before_it_appears_in_the_listing(watch, fake_mcp, run_main):
+    ledger.append(
+        {"event": "submit", "competition": "titanic", "ref": 7, "ref_source": "kaggle-cli"}
+    )
+    state = fake_mcp({"get_competition_submission": _submission(7, "0.3")}, token="tok")
+    code, _, _ = run_main(watch, "titanic", "--ref", "7")
+    assert code == 0
+    assert [call.tool for call in state.calls] == ["get_competition_submission"]
+    assert ledger.submissions("titanic")[0]["public_score"] == "0.3"
 
 
 def test_watch_reports_a_failed_submission(watch, fake_mcp, run_main, blocks):

@@ -28,7 +28,7 @@ SNAPSHOT = json.loads((REPO_ROOT / "tests" / "fixtures" / "cli_help_snapshot.jso
 COMMANDS: dict[str, list[str]] = SNAPSHOT["commands"]
 ALIASES: dict[str, str] = SNAPSHOT["aliases"]
 CLI_REFERENCE = REPO_ROOT / "skills" / "kaggle" / "modules" / "references" / "cli-reference.md"
-GLOBAL_FLAGS = {"--help", "--version", "--no-warn"}
+GLOBAL_FLAGS = {"--help", *SNAPSHOT["global_flags"]}
 
 OFF, ON = "<!-- cli-check: off -->", "<!-- cli-check: on -->"
 CODE_SPAN_RE = re.compile(r"`(kaggle [^`\n]+)`")
@@ -154,9 +154,9 @@ def test_checker_accepts_real_commands(invocation):
     [
         ("kaggle competitions list --group inClass", None),
         ("kaggle competitions frobnicate titanic", "has no subcommand `frobnicate`"),
-        ("kaggle competitions submit titanic --wait", "has no option --wait"),
+        ("kaggle competitions submit titanic --poll-now", "has no option --poll-now"),
         ("kaggle kernels list --output-kind visualizations", "has no option --output-kind"),
-        ("kaggle search titanic", "unknown command `search`"),
+        ("kaggle search-everything titanic", "unknown command `search-everything`"),
         ("kaggle --verbose", "unknown option --verbose"),
     ],
 )

@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 if __package__ in (None, ""):
@@ -62,13 +63,14 @@ FAILURE_RE = re.compile(
 NOT_FOUND_EXIT = 127
 
 # Every command of the Kaggle CLI, by what it does. Each leaf command of
-# kaggle 2.2.4 is in exactly one of the four sets; tests/unit/test_kaggle_cli.py
+# the supported release is in exactly one of the four sets; tests/unit/test_kaggle_cli.py
 # checks them against the CLI's own help (tests/fixtures/cli_help_snapshot.json).
 #
 # Commands that only read, or write files into a folder you name.
 READS = frozenset(
     {
         ("benchmarks", "leaderboard"),
+        ("benchmarks", "quota"),
         ("benchmarks", "tasks", "download"),
         ("benchmarks", "tasks", "list"),
         ("benchmarks", "tasks", "log"),
@@ -88,6 +90,8 @@ READS = frozenset(
         ("competitions", "replay"),
         ("competitions", "settings", "get"),
         ("competitions", "solution", "status"),
+        ("competitions", "submission"),
+        ("competitions", "submission-download"),
         ("competitions", "submission-limits"),
         ("competitions", "submissions"),
         ("competitions", "team-submissions"),
@@ -128,6 +132,7 @@ READS = frozenset(
         ("models", "topics", "list"),
         ("models", "topics", "show"),
         ("quota",),
+        ("search",),
     }
 )
 # Commands that change the Kaggle account. `benchmarks auth` and `benchmarks
@@ -143,6 +148,7 @@ ACCOUNT_CHANGING = frozenset(
         ("benchmarks", "tasks", "run"),
         ("competitions", "create"),
         ("competitions", "data", "update"),
+        ("competitions", "host-add"),
         ("competitions", "launch"),
         ("competitions", "pages", "create"),
         ("competitions", "pages", "delete"),
@@ -338,7 +344,11 @@ def run(args: list[str], *, timeout: float | None = None) -> subprocess.Complete
             cmd,
             NOT_FOUND_EXIT,
             "",
-            "kaggle executable not found; install kaggle>=2.2.4\n",
+            "kaggle executable not found; install kaggle>=2.2.5 and six\n",
+        )
+    except OSError as exc:
+        return subprocess.CompletedProcess(
+            cmd, NOT_FOUND_EXIT, "", f"could not start kaggle: {exc}\n"
         )
     except subprocess.TimeoutExpired as exc:
         stdout = exc.stdout if isinstance(exc.stdout, str) else ""
@@ -350,6 +360,22 @@ def run(args: list[str], *, timeout: float | None = None) -> subprocess.Complete
     ):
         result.returncode = 1
     return result
+
+
+def probe_version(binary: str, *, timeout: float) -> subprocess.CompletedProcess:
+    """Start the CLI without credentials, even if its startup tries to authenticate."""
+    env = {key: value for key, value in scrubbed_env().items() if not key.startswith("KAGGLE_")}
+    with tempfile.TemporaryDirectory() as home:
+        env.update(HOME=home, USERPROFILE=home, KAGGLE_CONFIG_DIR=home)
+        return subprocess.run(
+            [binary, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+            cwd=home,
+            check=False,
+        )
 
 
 # What the CLI prints when it has no credential, or the server rejects the one it has.
@@ -380,8 +406,14 @@ def run_wrapped(
     args: list[str], *, tool: str, source: str = "kaggle-cli", timeout: float | None = None
 ) -> int:
     """Run ``kaggle <args>`` and print its output inside untrusted-content blocks."""
-    result = run(args, timeout=timeout)
-    command = " ".join(["kaggle", *args])
+    return print_result(run(args, timeout=timeout), tool=tool, source=source)
+
+
+def print_result(
+    result: subprocess.CompletedProcess, *, tool: str, source: str = "kaggle-cli"
+) -> int:
+    """Wrap a captured result for callers that also need to parse its stdout."""
+    command = " ".join(["kaggle", *result.args[1:]])
     with untrusted.Block(source=source, tool=tool, command=command) as block:
         if result.stdout:
             block.write(result.stdout)

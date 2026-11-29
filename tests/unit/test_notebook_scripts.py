@@ -313,8 +313,29 @@ def test_run_is_a_dry_run_then_pushes_waits_and_downloads(load, run_main, kaggle
         ["kernels", "files"],
         ["kernels", "output"],
     ]
-    assert calls()[1][2] == SLUG, "the notebook that is watched is the one in the metadata"
+    assert [call[2] for call in calls()[1:]] == [f"{SLUG}/3"] * 4
     assert (out_dir / "submission.csv").exists()
+
+
+def test_push_quick_save_requires_confirmation(load, run_main, kaggle_calls, tmp_path):
+    calls = kaggle_calls('echo "Kernel version 3 successfully saved without running."\n')
+    folder = _notebook_dir(tmp_path)
+    mod = load("notebook_push")
+    code, out, _ = run_main(mod, str(folder), "--no-run")
+    assert code == 0 and calls() == [] and "uses no accelerator time" in out
+    code, out, _ = run_main(mod, str(folder), "--no-run", "--yes")
+    assert code == 0 and "version 3 without running it" in out
+    assert calls() == [["kernels", "push", "-p", str(folder), "--no-run"]]
+
+
+def test_run_without_a_reported_version_does_not_watch_latest(
+    load, run_main, kaggle_calls, tmp_path
+):
+    calls = kaggle_calls('echo "Kernel version successfully pushed."\n')
+    folder = _notebook_dir(tmp_path)
+    code, _, err = run_main(load("notebook_run"), str(folder), "--yes")
+    assert code == 4 and "did not report its version" in err
+    assert [call[:2] for call in calls()] == [["kernels", "push"]]
 
 
 def test_run_refuses_a_name_that_is_not_the_one_in_the_metadata(

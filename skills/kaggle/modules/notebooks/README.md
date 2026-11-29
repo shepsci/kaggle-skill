@@ -29,6 +29,10 @@ internet is on, and its competition. Show that to the user before `--yes`. A
 GPU run uses the account's weekly hours (`status <competition>` shows them),
 and only two GPU runs can be active at once.
 
+The run waits on the version reported by Kaggle. Use
+`notebook-wait OWNER/NAME/VERSION` to resume a specific run, or
+`notebook-push DIR --no-run` to preview a save without executing cells.
+
 ## What the commands check
 
 - A push that the CLI rejects ("Kernel push error") stops the command. The
@@ -51,7 +55,7 @@ and only two GPU runs can be active at once.
 | 0 | Output downloaded; or a dry run |
 | 1 | The push failed, or the run failed or was cancelled |
 | 2 | Wrong arguments, or no credential |
-| 4 | The status or the output listing could not be read |
+| 4 | The pushed version, status, or output listing could not be read |
 | 5 | Refused for safety |
 | 124 | Still running after the longest wait. Run `notebook-wait` to keep waiting |
 

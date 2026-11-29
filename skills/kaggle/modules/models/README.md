@@ -22,9 +22,8 @@ python3 scripts/kaggle_skill.py model-download owner/model/framework/variation/3
   5).
 - `--via cli` uses the Kaggle CLI and needs the version number. To see the
   versions: `kaggle models variations versions list owner/model/framework/variation`.
-  It leaves the archive as downloaded (`.tar.gz`): Kaggle CLI 2.2.4 extracts
-  tar files without a path check, so it is not asked to.
-- kagglehub 1.0.2 saves the files of a small model under the names the server
+  It leaves the downloaded archive packed (`.tar.gz`).
+- kagglehub can save the files of a small model under the names the server
   sends, without checking that they stay inside the folder. Download models
   from owners you trust, or use `--via cli`, which keeps the archive packed.
 

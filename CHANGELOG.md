@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.0.2 - 2026-11-29
+
+- Verify Kaggle CLI 2.2.5 on fresh installs and use the temporary six dependency
+  it needs. Doctor now starts the selected executable and reports its version
+  or startup failure.
+- Block submissions that fail validation or have no remaining quota. Use the
+  reported submission ID in the ledger and the suggested score-watch command.
+- Track the version returned by a notebook push, support versioned notebook
+  waits, and add Quick Save with `notebook-push --no-run`.
+- Refresh the CLI and the 76-tool MCP inventory, including Benchmark Arena
+  permissions, and distinguish upstream changes from failed drift probes.
+
 ## 3.0.1 - 2026-10-03
 
 Fewer steps for the questions people ask most. Recording the README's demo

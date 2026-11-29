@@ -15,8 +15,8 @@
 
 The skill needs Python 3.11 or later; the test suite runs on 3.11, 3.12, 3.13
 and 3.14. Public reads use only the standard library. Downloads, submissions,
-notebooks and publishing call the Kaggle CLI (`kaggle>=2.2.4`) and `kagglehub`
-(`kagglehub>=1.0.2`).
+notebooks and publishing call the Kaggle CLI (`kaggle>=2.2.5`) and `kagglehub`
+(`kagglehub>=1.0.3`). Keep `six` in the CLI environment for Kaggle 2.2.5.
 
 ## How this relates to Kaggle's own skills
 

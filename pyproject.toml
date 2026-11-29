@@ -1,6 +1,6 @@
 [project]
 name = "kaggle-skill"
-version = "3.0.1"
+version = "3.0.2"
 description = "Unofficial Kaggle skill for coding agents: competition research and operations, writeups, discussions, datasets, models, notebooks"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -11,13 +11,14 @@ license = { text = "MIT" }
 # the standard library. The same floors are in the compatibility field of
 # skills/kaggle/SKILL.md.
 dependencies = [
-    "kaggle>=2.2.4",
-    "kagglehub>=1.0.2",
+    "kaggle>=2.2.5",
+    "kagglehub>=1.0.3",
+    "six",  # Kaggle 2.2.5 imports six without declaring it.
 ]
 
 [project.optional-dependencies]
 benchmarks = [
-    "kaggle-benchmarks>=0.6",
+    "kaggle-benchmarks>=0.6.3",
 ]
 dev = [
     "ruff>=0.16.9,<0.17",

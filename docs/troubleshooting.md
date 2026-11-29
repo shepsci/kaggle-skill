@@ -41,7 +41,7 @@ Kaggle's hosts answer, and what works now.
 | 403 on a competition download or submission | The rules were not accepted | Accept them on the competition's page |
 | 403 on a model | The license was not accepted | Accept it on the model's page |
 | `Kernel push error: Maximum batch GPU session count of 2 reached` | Two GPU runs are already active on the account | Wait for one to finish |
-| A notebook run times out (status 124) | The run is still going | Run `notebook-wait owner/name` |
+| A notebook run times out (status 124) | The run is still going | Rerun the printed `notebook-wait owner/name/version` command |
 | `watch` exits with status 124 | The submission is still being scored | Run `watch` again |
 | `model-download --via cli` refuses a four-part handle | The CLI needs a version number | Add it, or drop `--via cli` |
 | 429 from Kaggle | Rate limiting | Wait a few minutes and make fewer calls |

@@ -69,10 +69,16 @@ def main(argv: list[str] | None = None) -> int:
         return gate
 
     credentials.load_configured_env_file()
-    status = notebook_push.push(folder)
+    status, version = notebook_push.push(folder)
     if status != 0:
         return status
-    return notebook_wait.wait_and_fetch(slug, args)
+    if version is None:
+        return script.fail(
+            f"Pushed {slug}, but the CLI did not report its version. "
+            "Check Kaggle for the version, then use notebook-wait OWNER/NAME/VERSION.",
+            script.EXIT_UNAVAILABLE,
+        )
+    return notebook_wait.wait_and_fetch(f"{slug}/{version}", args)
 
 
 if __name__ == "__main__":

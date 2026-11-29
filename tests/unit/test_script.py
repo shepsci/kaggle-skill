@@ -112,7 +112,7 @@ def test_messages_and_exit_codes(capsys, monkeypatch):
     assert script.missing_package("kaggle", "listing competitions") == 127
     assert script.no_credential("status") == 2
     err = capsys.readouterr().err
-    assert "python3 -m pip install 'kaggle>=2.2.4'" in err
+    assert "python3 -m pip install 'kaggle>=2.2.5' six" in err
     assert "kaggle auth login" in err
     assert err.count("\n") == 2
     assert str(script.state_dir()) == ".kaggle-skill"

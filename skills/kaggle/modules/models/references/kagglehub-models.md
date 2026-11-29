@@ -5,12 +5,12 @@ Official source: https://github.com/Kaggle/kagglehub
 ## Install
 
 ```bash
-python3 -m pip install "kagglehub>=1.0.2"
-python3 -m pip install "kagglehub[signing]>=1.0.2"
+python3 -m pip install "kagglehub>=1.0.3"
+python3 -m pip install "kagglehub[signing]>=1.0.3"
 ```
 
-Use 1.0.2 or later: earlier releases extracted tar archives without a path
-check. Signatures below are from 1.0.2.
+The skill supports 1.0.3 and later. Releases before 1.0.2 extracted tar
+archives without a path check.
 
 ## Authentication
 

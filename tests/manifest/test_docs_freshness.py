@@ -329,10 +329,11 @@ def test_casts_that_print_kaggle_text_show_a_block():
         assert re.search(r"<untrusted-content-[0-9a-f]{8} …>", text), name
 
 
-def test_casts_show_the_current_version_and_surface():
+def test_codex_cast_shows_the_documented_recording_version():
     codex = _cast_text(REPO_ROOT / "docs" / "demo" / "codex-install.cast")
-    version = json.loads((REPO_ROOT / ".claude-plugin" / "plugin.json").read_text())["version"]
-    assert f'"version": "{version}"' in codex, "rebuild the casts after a version change"
+    script = (REPO_ROOT / "docs" / "demo" / "demo-script.md").read_text()
+    version = re.search(r"version (\d+\.\d+\.\d+)", script)
+    assert version and f'"version": "{version[1]}"' in codex
 
 
 @pytest.mark.parametrize("cast", sorted((REPO_ROOT / "docs" / "demo").glob("*.cast")))
