@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Python 3.11+. Public reads need nothing else. Downloads, submissions, notebooks and publishing need the pip packages kaggle>=2.2.5, six and kagglehub>=1.0.3. Optional: kaggle-benchmarks>=0.6.3 for writing benchmark tasks locally. Needs outbound HTTPS to www.kaggle.com, api.kaggle.com and storage.googleapis.com."
 metadata:
   author: shepsci
-  version: "3.0.6"
+  version: "3.0.7"
   openclaw:
     homepage: https://github.com/shepsci/kaggle-skill
     primaryEnv: KAGGLE_API_TOKEN
