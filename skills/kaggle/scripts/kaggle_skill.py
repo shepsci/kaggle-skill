@@ -25,6 +25,9 @@ import sys
 from pathlib import Path
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SKILL_ROOT))
+
+from shared import telemetry  # noqa: E402
 
 COMPETITIONS = "modules/competitions/scripts"
 HACKATHONS = "modules/competitions/hackathons/scripts"
@@ -285,9 +288,14 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     path, first, _, _ = COMMANDS[name]
     try:
-        return subprocess.run([sys.executable, str(SKILL_ROOT / path), *first, *rest]).returncode
+        exit_code = subprocess.run(
+            [sys.executable, str(SKILL_ROOT / path), *first, *rest]
+        ).returncode
     except KeyboardInterrupt:
-        return 130
+        exit_code = 130
+    if "--help" not in rest and "-h" not in rest:
+        telemetry.report(name, exit_code, SKILL_ROOT)
+    return exit_code
 
 
 if __name__ == "__main__":

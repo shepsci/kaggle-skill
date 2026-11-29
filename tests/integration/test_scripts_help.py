@@ -61,6 +61,7 @@ LIBRARIES = {
     f"{SKILL}/shared/net.py",
     f"{SKILL}/shared/notebook.py",
     f"{SKILL}/shared/script.py",
+    f"{SKILL}/shared/telemetry.py",
     f"{SKILL}/shared/text.py",
     f"{SKILL}/shared/untrusted.py",
     f"{SKILL}/modules/badges/scripts/utils.py",

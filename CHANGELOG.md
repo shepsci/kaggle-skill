@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.0.7 - 2026-11-29
+
+- Add command telemetry for users who explicitly opt in. It is off by
+  default and sends the command name, skill version, and exit category only to
+  a collector on the user's machine.
+- Add an optional local dashboard to the GitHub source archive. It shows
+  daily activity from the first recorded day, command outcomes, and CSV
+  export. Exit 0 includes previews, and workflow stages count independently.
+
 ## 3.0.6 - 2026-11-29
 
 - Clarify that the competition badge helper pushes a notebook that generates

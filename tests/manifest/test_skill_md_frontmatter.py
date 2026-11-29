@@ -69,8 +69,8 @@ def test_openclaw_metadata_is_in_the_documented_place():
     assert openclaw["requires"] == {"bins": ["python3"]}, (
         "the token must not be a hard requirement: a token file or OAuth login also works"
     )
-    [token] = openclaw["envVars"]
-    assert token["name"] == "KAGGLE_API_TOKEN" and token["required"] is False
+    env_vars = {entry["name"]: entry["required"] for entry in openclaw["envVars"]}
+    assert env_vars == {"KAGGLE_API_TOKEN": False, "KAGGLE_SKILL_TELEMETRY": False}
 
 
 def test_compatibility_names_the_dependency_floors():
