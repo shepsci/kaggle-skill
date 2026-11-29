@@ -22,17 +22,20 @@ hosts and its MCP server answer. It ends with what works now:
 
 It only reads and prints no credential value. `--verify` also asks Kaggle
 whether the credential is accepted. Exit status: 0 every host and the MCP
-server answer, 1 one of them does not, 2 with `--verify` when the credential
-is rejected.
+server answer, 1 when one of them fails or the selected CLI cannot start or
+is too old, 2 with `--verify` when the credential is rejected.
 
 ## Install what is missing
 
 ```bash
-python3 -m pip install "kaggle>=2.2.4" "kagglehub>=1.0.2"
+python3 -m pip install "kaggle>=2.2.5" "kagglehub>=1.0.3" six
 ```
 
 The agent runs commands with the `python3` on its PATH. Install the packages
-for that Python. Nothing is installed automatically.
+for that Python. Kaggle 2.2.5 also needs `six` to start. When installing the
+CLI separately, put it in the same environment with
+`uv tool install --with six "kaggle>=2.2.5"` or
+`pipx install --with six "kaggle>=2.2.5"`.
 
 ## Credentials in detail
 

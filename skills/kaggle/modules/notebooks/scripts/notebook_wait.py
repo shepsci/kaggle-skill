@@ -74,7 +74,7 @@ def wait_and_fetch(slug: str, args: argparse.Namespace) -> int:
         print("The run is complete.")
         return script.EXIT_OK
 
-    target = Path(args.out or Path("downloads") / f"{slug.split('/')[-1]}-output")
+    target = Path(args.out or Path("downloads") / f"{slug.split('/')[1]}-output")
     print(f"The run is complete. Downloading its output to {target}.")
     status = notebook.download_output(slug, target)
     if status != 0:
@@ -88,11 +88,14 @@ def main(argv: list[str] | None = None) -> int:
         description="Wait for a Kaggle notebook run to finish, then download its output.",
         epilog="Needs the Kaggle CLI and a credential. It only reads.",
     )
-    parser.add_argument("notebook", help="owner/name")
+    parser.add_argument("notebook", help="owner/name or owner/name/version")
     add_wait_arguments(parser)
     args = parser.parse_args(argv)
-    if not script.is_handle(args.notebook, 2):
-        parser.error("the notebook is owner/name")
+    parts = args.notebook.split("/")
+    if not script.is_handle("/".join(parts[:2]), 2) or len(parts) not in (2, 3):
+        parser.error("the notebook is owner/name or owner/name/version")
+    if len(parts) == 3 and not (parts[2].isascii() and parts[2].isdigit() and parts[2].lstrip("0")):
+        parser.error("the notebook version must be a positive integer")
 
     credentials.load_configured_env_file()
     if not kaggle_cli.installed():

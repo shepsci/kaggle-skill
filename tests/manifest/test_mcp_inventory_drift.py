@@ -82,6 +82,6 @@ def test_measured_counts_in_the_text_match_the_probe_results():
     assert f"measured on {RESULTS['probed']}, for the {len(probed)} read tools" in text
     assert f"- {anonymous} answer with no credential." in text
     assert f"- {credential} answer only with one." in text
-    assert f"- {gated} are limited to hosts and judges." in text
+    assert f"- {gated} were permission-gated on the tested resources." in text
     same = all(e.get("oauth") == e["api_token"] for e in probed.values() if "oauth" in e)
     assert same, "the text says OAuth and API tokens behave the same; the results disagree"

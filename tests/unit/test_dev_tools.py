@@ -33,11 +33,28 @@ TOOLS = [
 ]
 
 
-def test_mcp_snapshot_reduces_tools_to_names_and_fields():
-    assert mcp_snapshot.snapshot_from_tools(TOOLS) == {
+def test_mcp_snapshot_records_names_fields_and_schema():
+    snapshot = mcp_snapshot.snapshot_from_tools(TOOLS)
+    assert {
+        name: {k: v for k, v in row.items() if k != "schema_sha256"}
+        for name, row in snapshot.items()
+    } == {
         "authorize": {"wrapper": False, "fields": []},
         "get_competition": {"wrapper": True, "fields": ["competitionName"]},
     }
+    assert all(len(tool["schema_sha256"]) == 64 for tool in snapshot.values())
+
+
+def test_mcp_snapshot_detects_nested_schema_changes_and_ignores_descriptions():
+    old = mcp_snapshot.snapshot_from_tools(TOOLS)
+    tools = json.loads(json.dumps(TOOLS))
+    request = tools[1]["inputSchema"]["properties"]["request"]
+    request["properties"]["competitionName"]["description"] = "A different description"
+    assert mcp_snapshot.diff(old, mcp_snapshot.snapshot_from_tools(tools)) == []
+    request["required"] = ["competitionName"]
+    assert mcp_snapshot.diff(old, mcp_snapshot.snapshot_from_tools(tools)) == [
+        "get_competition: input schema changed"
+    ]
 
 
 def test_mcp_snapshot_diff_names_every_kind_of_change():
@@ -56,7 +73,7 @@ def test_mcp_snapshot_diff_names_every_kind_of_change():
 
 def test_committed_mcp_snapshot_is_well_formed():
     snapshot = json.loads(mcp_snapshot.SNAPSHOT.read_text())
-    assert snapshot["count"] == len(snapshot["tools"]) == 71
+    assert snapshot["count"] == len(snapshot["tools"]) == 76
     assert [n for n, t in snapshot["tools"].items() if not t["wrapper"]] == ["authorize"]
 
 
@@ -447,6 +464,8 @@ def _stub_claude(tmp_path, status: dict) -> str:
 
 
 def test_recording_refuses_an_api_key_and_a_non_subscription_login(tmp_path, monkeypatch):
+    for name in record_session.API_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
     subscription = {"loggedIn": True, "authMethod": "claude.ai", "subscriptionType": "max"}
     claude = _stub_claude(tmp_path, subscription)
     record_session.check_subscription(claude)  # passes

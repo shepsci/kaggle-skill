@@ -76,7 +76,7 @@ def test_openclaw_metadata_is_in_the_documented_place():
 def test_compatibility_names_the_dependency_floors():
     compatibility = frontmatter(KAGGLE_SKILL)["compatibility"]
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    for requirement in ("kaggle>=2.2.4", "kagglehub>=1.0.2"):
+    for requirement in ("kaggle>=2.2.5", "kagglehub>=1.0.3", "six"):
         assert requirement in compatibility
         assert f'"{requirement}"' in pyproject
     assert "requests" not in compatibility and '"requests' not in pyproject, (

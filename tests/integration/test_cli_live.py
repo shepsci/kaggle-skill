@@ -32,7 +32,7 @@ def test_cli_version_is_at_least_the_documented_floor():
     assert result.returncode == 0
     match = re.search(r"(\d+)\.(\d+)\.(\d+)", result.stdout + result.stderr)
     assert match, "could not read the version"
-    assert tuple(int(part) for part in match.groups()) >= (2, 2, 4)
+    assert tuple(int(part) for part in match.groups()) >= (2, 2, 5)
 
 
 def test_installed_cli_matches_the_committed_command_snapshot():
@@ -48,8 +48,9 @@ def test_installed_cli_matches_the_committed_command_snapshot():
     version = cli_snapshot.cli_version(kaggle_cli.kaggle_bin())
     if version != committed["kaggle_version"]:
         pytest.skip(f"installed kaggle {version}; snapshot is for {committed['kaggle_version']}")
-    commands, aliases = cli_snapshot.walk(kaggle_cli.kaggle_bin())
-    assert cli_snapshot.diff(committed, {"commands": commands, "aliases": aliases}) == []
+    commands, aliases, global_flags = cli_snapshot.walk(kaggle_cli.kaggle_bin())
+    live = {"commands": commands, "aliases": aliases, "global_flags": global_flags}
+    assert cli_snapshot.diff(committed, live) == []
 
 
 def test_forums_list_gives_json():

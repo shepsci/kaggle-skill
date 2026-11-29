@@ -24,6 +24,7 @@ import argparse
 import datetime
 import json
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -103,6 +104,9 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         live = fetch_live()
+    except urllib.error.HTTPError as exc:
+        print(f"error: Kaggle's OAuth endpoint returned HTTP {exc.code}", file=sys.stderr)
+        return 2
     except (OSError, ValueError) as exc:
         print(
             f"error: could not read Kaggle's OAuth endpoints ({type(exc).__name__})",

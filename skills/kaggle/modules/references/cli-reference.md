@@ -1,6 +1,6 @@
 # Kaggle CLI Reference
 
-Checked against `kaggle` 2.2.4 (PyPI, released 2026-07-23) on 2026-09-30.
+Checked against `kaggle` 2.2.5 (PyPI) on 2026-11-29.
 Every command on this page is tested against that release's `--help` tree.
 
 This page is a map plus the things `--help` does not tell you. For the full
@@ -46,7 +46,7 @@ the rest) are shorter and print less; prefer them where one fits.
 ## Install and sign in
 
 ```bash
-python3 -m pip install --upgrade "kaggle>=2.2.4"
+python3 -m pip install --upgrade "kaggle>=2.2.5" six
 kaggle --version
 ```
 
@@ -105,7 +105,7 @@ kaggle datasets files heptapod/titanic --page-size 50 --format json
 
 ## Where the CLI's help text is wrong
 
-Checked on 2.2.4. The CLI rejects the value its own help suggests.
+These discrepancies were recorded on 2.2.4.
 
 | Command | Help says | Accepted values |
 |---|---|---|
@@ -164,8 +164,8 @@ kaggle competitions topic-messages titanic 12345 --sort-by top
 - `kaggle competitions list --group community` lists community competitions.
 - `kaggle competitions submission-limits` shows how many submissions are
   left today. Use `--json` for machine-readable output; it has no `--format`.
-- `competitions download` has no `--unzip` in this release. The skill's
-  `download --unzip` command extracts with a path check.
+- `competitions download --unzip` extracts the download and removes the ZIP.
+  The skill's `download --unzip` also estimates download size and checks paths.
 - `-k` and `-v` on `competitions submit` submit a notebook version to a code
   competition. `--sandbox` is for hosts.
 - Simulation competitions: `kaggle competitions episodes <submission-id>`,
@@ -291,27 +291,20 @@ kaggle config unset -n competition
 quota is for the whole account, so a run started anywhere else counts.
 `kaggle files upload` uploads files to your Kaggle inbox.
 
-## Not in a release yet
-
-These exist on the CLI's `main` branch (33 commits past 2.2.4 on 2026-09-23)
-and will arrive with the next release. Do not use them with 2.2.4.
-
-<!-- cli-check: off -->
+## Unified search and workflow options
 
 | Command or option | What it does |
 |---|---|
-| `kaggle search` | Search across competitions, datasets, notebooks, and models |
-| `kaggle competitions submit --wait` (with `--poll-interval`) | Wait for the score after submitting |
-| `kaggle competitions submission <ref>` | Show one submission |
-| `kaggle competitions submission-download` | Download the file of one of your submissions |
-| `kaggle competitions download --unzip` | Extract after download |
-| `kaggle competitions host-add` | Add a host to a competition |
-| `kaggle kernels push --no-run` | Save a notebook version without running it |
-| `kaggle benchmarks quota` | Benchmark quota |
-| `--debug` (any command) | Print debugging detail |
+| `kaggle search <query>` | Searches competitions, datasets, notebooks, models, users, discussions, and benchmarks. Supports `--type`, `--sort-by`, `--page-size`, `--page-token`, and JSON output. |
+| `kaggle competitions submission <ref>` | Shows one submission's status, score, and any failure detail. |
+| `kaggle competitions submission-download <ref>` | Downloads the submitted file to `--path`. |
+| `kaggle competitions submit --wait` | Waits for scoring, with `--poll-interval` and an optional timeout. Submit prints the returned submission ID. |
+| `kaggle competitions host-add` | Grants another user host access. The skill asks before invoking it. |
+| `kaggle kernels push --no-run` | Saves a version without executing it. Status, files, output, logs, and pull accept `owner/name/version`. |
+| `kaggle benchmarks quota` | Shows Model Proxy inference quota. Accelerator quotas remain under `kaggle quota`. |
+| `kaggle --debug <command>` | Prints a traceback for unexpected CLI errors. Place it before the command. |
 
-<!-- cli-check: on -->
-
-The same branch fixes three path problems that 2.2.4 still has: file names
-from the server in `kernels output`, tar members in `versions download
---untar`, and resumable-upload state kept in a shared temporary folder.
+In 2.2.5, a failed competition upload exits with an error. Notebook output
+downloads stream and resume, and the CLI checks output paths and model tar
+members. Resumable uploads keep their state in a private directory. The skill
+keeps its existing path and error checks.

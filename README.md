@@ -27,8 +27,8 @@ A real session, recorded 2026-10-02 in Claude Code 2.1.286 (claude-opus-5-5): th
 - Nothing else to read public content: a competition's facts and pages,
   solution writeups, discussions.
 - For your own account (status, downloads, submissions, notebooks,
-  publishing): a Kaggle credential, and two packages for the `python3` your
-  agent uses: `python3 -m pip install "kaggle>=2.2.4" "kagglehub>=1.0.2"`.
+  publishing): a Kaggle credential, and the packages for the `python3` your
+  agent uses: `python3 -m pip install "kaggle>=2.2.5" "kagglehub>=1.0.3" six`.
 
 ## Install
 
@@ -101,7 +101,7 @@ nothing is sent anywhere but to Kaggle.
 | The plugin | The skill plus the Kaggle MCP server entry, packaged for Claude Code and Codex | Same |
 | Kaggle CLI (`kaggle`) | Kaggle's own tool; the skill calls it to download, submit, push | A token, a legacy key, or `kaggle auth login` |
 | `kagglehub` | Kaggle's library; downloads and uploads datasets and models | A token or a legacy key, not `kaggle auth login`; none for public downloads |
-| Kaggle MCP server | Kaggle's 71 remote tools | The skill's commands send your token; calling the tools from the agent needs a separate sign-in ([MCP setup](docs/mcp-setup.md)) |
+| Kaggle MCP server | Kaggle's 76 remote tools | The skill's commands send your token; calling the tools from the agent needs a separate sign-in ([MCP setup](docs/mcp-setup.md)) |
 
 An API token serves everything the skill does. An OAuth login
 (`kaggle auth login`) serves the Kaggle CLI and the reads on your account,

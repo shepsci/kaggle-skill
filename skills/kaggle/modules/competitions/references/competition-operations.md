@@ -56,18 +56,22 @@ command is written below.
    python3 scripts/kaggle_skill.py submit <slug> ./submission.csv -m "what changed" --expect 0.81
    ```
 
-   Wait for a yes.
+   A failed CSV check or a confirmed zero remaining submissions blocks the
+   upload. If Kaggle cannot report the quota or the sample cannot be found,
+   the preview says what it could check. Wait for a yes on a valid preview.
 
 ## A file submission
 
 ```bash
 python3 scripts/kaggle_skill.py submit <slug> ./submission.csv -m "what changed" --expect 0.81 --yes
-python3 scripts/kaggle_skill.py watch <slug>
+python3 scripts/kaggle_skill.py watch <slug> --ref <submission-id>
 ```
 
 `submit --yes` sends the file and adds a line to `./.kaggle-skill/ledger.jsonl`
-with the file's SHA-256, the message and the expected score. A rejected
-submission gives a non-zero exit status and is not recorded.
+with the file's SHA-256, the message, the expected score, and the submission
+ID returned by Kaggle. Use that ID with `watch`. A rejected submission
+returns a non-zero status. If a successful upload has no reported ID, its
+ledger entry is unlinked.
 
 `watch` checks every 30 seconds until Kaggle has scored the submission, for
 up to 30 minutes (`--timeout`). It prints the public score, records it, and
@@ -115,7 +119,8 @@ The submission is a notebook version, and Kaggle reruns it on hidden data.
    This uses a slot. Ask first.
 6. **Watch the result.** A code submission can fail during the rerun on
    hidden data even when the public run passed: time limit, memory, or a
-   missing file. `watch <slug>` reports the state and exits 1 on an error.
+   missing file. `watch <slug> --ref <submission-id>` reports the state and
+   exits 1 on an error.
 
 ## A simulation competition
 

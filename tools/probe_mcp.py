@@ -49,6 +49,7 @@ PAUSE_SECONDS = 0.3
 # Tools that change something on Kaggle. They are never called from here.
 WRITE_TOOLS = {
     "cancel_notebook_session",
+    "create_benchmark_arena_settings",
     "create_benchmark_task_from_prompt",
     "create_code_competition_submission",
     "create_model",
@@ -56,6 +57,8 @@ WRITE_TOOLS = {
     "save_notebook",
     "start_competition_submission_upload",
     "submit_to_competition",
+    "update_benchmark_arena_combinations",
+    "update_benchmark_arena_settings",
     "update_dataset_metadata",
     "update_model",
     "update_model_variation",
@@ -140,6 +143,8 @@ STATIC_PROBES: dict[str, Args] = {
     "get_user_profile": _request(userName="alexisbcook"),
     "get_accelerator_quota": _request(),
     "get_benchmark_leaderboard": _request(ownerSlug="kaggle", benchmarkSlug="icml-2025-experts"),
+    "get_benchmark_arena_settings": _request(ownerSlug="kaggle", benchmarkSlug="game-arena"),
+    "list_benchmark_arena_combinations": _request(ownerSlug="kaggle", benchmarkSlug="game-arena"),
     "get_hackathon_overview": _request(competitionName=HACKATHON),
     "list_hackathon_tracks": _request(competitionName=HACKATHON),
     "list_hackathon_write_ups": _request(competitionName=HACKATHON, pageSize=2, winner=True),
@@ -265,7 +270,15 @@ GROUPS: dict[str, list[str]] = {
         "get_writeup_by_topic",
         "get_resolved_writeup_links",
     ],
-    "Benchmarks": ["get_benchmark_leaderboard", "create_benchmark_task_from_prompt"],
+    "Benchmarks": [
+        "get_benchmark_leaderboard",
+        "create_benchmark_task_from_prompt",
+        "get_benchmark_arena_settings",
+        "list_benchmark_arena_combinations",
+        "create_benchmark_arena_settings",
+        "update_benchmark_arena_settings",
+        "update_benchmark_arena_combinations",
+    ],
     "Simulation episodes": [
         "list_submission_episodes",
         "get_episode_replay",
@@ -289,7 +302,13 @@ NOTES: dict[str, str] = {
     "list_team_public_submissions": "Takes the `team_id` from the leaderboard.",
     "get_dataset_status": "Answers for datasets you own. For others it says not found.",
     "get_accelerator_quota": "Weekly GPU and TPU use for the whole account.",
-    "search_content": '`filters` is required: `{"filters": {"query": "..."}}`.',
+    "search_content": '`filters` is required: `{"filters": {"query": "..."}}`. '
+    "`benchmarksOrderBy` takes `Relevance` or `Hotness`.",
+    "get_benchmark_arena_settings": "Requires `benchmarkVersions.update` on the tested arena.",
+    "list_benchmark_arena_combinations": "Requires `benchmarkVersions.update` on the tested arena.",
+    "create_benchmark_arena_settings": "Creates a version's arena.",
+    "update_benchmark_arena_settings": "Updates settings, optionally using `updateMask.paths`.",
+    "update_benchmark_arena_combinations": "Adds or removes task and candidate pairs.",
     "list_hackathon_write_ups": "Hosts, judges, and teammates only. `winner: true` keeps "
     "winners; `winnerStatus` is ignored.",
     "get_hackathon_write_up": "Takes the roster row `id` plus `competitionName`, not the "

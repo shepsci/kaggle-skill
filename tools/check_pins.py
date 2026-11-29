@@ -38,8 +38,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         latest = {package: latest_version(package) for package in PACKAGES}
-    except OSError as exc:
-        print(f"error: could not reach PyPI: {exc}", file=sys.stderr)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"error: could not read PyPI versions ({type(exc).__name__})", file=sys.stderr)
         return 2
 
     if args.update:

@@ -11,7 +11,7 @@ from the client:
 
 The skill's own commands (`brief`, `status`, `submit` and the rest) do not use
 this sign-in. They read the credential the Kaggle CLI uses. The sign-in is
-only for calling the server's 71 tools directly from the agent.
+only for calling the server's 76 tools directly from the agent.
 
 ## Add the server by hand
 
@@ -30,5 +30,5 @@ Gemini CLI stopped serving individual accounts on 2026-06-18. It still works
 for enterprise and API-key users.
 
 The [MCP reference](../skills/kaggle/modules/references/mcp-reference.md)
-lists all 71 tools, how to call them, which need a credential, and why Claude
+lists all 76 tools, how to call them, which need a credential, and why Claude
 Code needs the client ID.

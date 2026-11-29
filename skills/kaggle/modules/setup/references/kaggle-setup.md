@@ -165,7 +165,7 @@ automatically.
 
 | Problem | What to do |
 |---|---|
-| `kaggle: command not found`, or exit status 127 | `python3 -m pip install "kaggle>=2.2.4" "kagglehub>=1.0.2"` for the `python3` the agent uses, then open a new shell. Public reads work without them |
+| `kaggle: command not found`, or exit status 127 | `python3 -m pip install "kaggle>=2.2.5" "kagglehub>=1.0.3" six` for the `python3` the agent uses, then open a new shell. Public reads work without them |
 | A certificate error from Python | On macOS with a python.org install, run "Install Certificates.command", or `python3 -m pip install certifi` |
 | "The credential is a legacy API key" | Create an API token ("Generate New Token") or run `kaggle auth login` |
 | `KAGGLE_TOKEN` is set | No Kaggle tool reads it. Use `KAGGLE_API_TOKEN` |

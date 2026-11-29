@@ -238,7 +238,8 @@ def test_status_and_leaderboard_read_the_account(repo_root, kaggle_token, blocks
 
 def test_submit_dry_run_reads_the_limits_and_sends_nothing(repo_root, kaggle_token, tmp_path):
     submission = tmp_path / "submission.csv"
-    submission.write_text("PassengerId,Survived\n892,0\n")
+    template = repo_root / SKILL / "modules/badges/scripts/templates/submission_titanic.csv"
+    submission.write_bytes(template.read_bytes())
     result = _run(
         repo_root, "submit", "titanic", str(submission), "-m", "live dry run", cwd=tmp_path
     )

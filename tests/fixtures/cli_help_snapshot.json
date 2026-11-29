@@ -1,5 +1,10 @@
 {
- "kaggle_version": "2.2.4",
+ "kaggle_version": "2.2.5",
+ "global_flags": [
+  "--debug",
+  "--no-warn",
+  "--version"
+ ],
  "commands": {
   "auth": [],
   "auth login": [
@@ -30,6 +35,10 @@
    "--quiet",
    "--show",
    "--version"
+  ],
+  "benchmarks quota": [
+   "--csv",
+   "--format"
   ],
   "benchmarks tasks": [],
   "benchmarks tasks delete": [
@@ -111,6 +120,7 @@
    "--force",
    "--path",
    "--quiet",
+   "--unzip",
    "--wp"
   ],
   "competitions episodes": [
@@ -124,6 +134,11 @@
    "--page-size",
    "--page-token",
    "--quiet"
+  ],
+  "competitions host-add": [
+   "--quiet",
+   "--user",
+   "--yes"
   ],
   "competitions hosts": [
    "--csv",
@@ -220,6 +235,12 @@
    "--json",
    "--quiet"
   ],
+  "competitions submission": [],
+  "competitions submission-download": [
+   "--force",
+   "--path",
+   "--quiet"
+  ],
   "competitions submission-limits": [
    "--json",
    "--quiet"
@@ -235,9 +256,11 @@
    "--file",
    "--kernel",
    "--message",
+   "--poll-interval",
    "--quiet",
    "--sandbox",
-   "--version"
+   "--version",
+   "--wait"
   ],
   "competitions team-submissions": [
    "--csv",
@@ -456,6 +479,7 @@
   ],
   "kernels push": [
    "--accelerator",
+   "--no-run",
    "--path",
    "--timeout"
   ],
@@ -594,6 +618,15 @@
   "quota": [
    "--csv",
    "--format"
+  ],
+  "search": [
+   "--csv",
+   "--format",
+   "--mine",
+   "--page-size",
+   "--page-token",
+   "--sort-by",
+   "--type"
   ]
  },
  "aliases": {

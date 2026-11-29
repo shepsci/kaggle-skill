@@ -15,8 +15,8 @@ with, endorsed by, or sponsored by Kaggle or Google.
 | By hand | Copy `skills/kaggle/` into the agent's skills folder |
 
 Public competition facts and pages, writeups and discussions need only
-Python. For your own account, install the two packages with
-`python3 -m pip install "kaggle>=2.2.4" "kagglehub>=1.0.2"` and run
+Python. For your own account, install the dependencies with
+`python3 -m pip install "kaggle>=2.2.5" "kagglehub>=1.0.3" six` and run
 `kaggle auth login` or create an API token; the
 [setup module](../skills/kaggle/modules/setup/README.md) has the steps.
 

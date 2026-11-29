@@ -4,7 +4,7 @@ Run this once per release. The automated parts are in
 `tests/e2e/test_plugin_install_smoke.py`; everything that needs a real agent
 session, a browser, or a Kaggle sign-in is here.
 
-Version under test: `3.0.1`.
+Version under test: `3.0.2`.
 
 ## Automated, in throwaway config folders
 
@@ -22,7 +22,7 @@ RUN_CODEX_PLUGIN_SMOKE=1 python3 -m pytest tests/e2e -q -k codex
 
 - [ ] `/plugin marketplace add shepsci/kaggle-skill` succeeds.
 - [ ] `/plugin install kaggle@shepsci` succeeds, and the Installed tab shows
-      `kaggle` at version `3.0.1`.
+      `kaggle` at version `3.0.2`.
 - [ ] `/mcp` lists the `plugin:kaggle:kaggle` server as connected. Before
       signing in, a public tool works: ask for the rules of the titanic
       competition.
@@ -57,8 +57,8 @@ A platform is marked "Tested" only when its line here was run on this
 release. `tests/manifest/test_no_false_claims.py` checks that every such
 platform has a line.
 
-- Claude Code: the automated install above, on Claude Code 2.1.288.
-- Codex: the automated install above, on Codex 0.160.0.
+- Claude Code: the automated install above, on Claude Code 2.1.332.
+- Codex: the automated install above, on Codex 0.171.0-alpha.13.2.
 
 Not re-run on this release, and marked accordingly in docs/compatibility.md:
 Antigravity CLI (`agy`), OpenClaw, and Gemini CLI.

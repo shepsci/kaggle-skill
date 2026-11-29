@@ -63,8 +63,8 @@ Tools: [cli-reference.md](cli-reference.md) for the Kaggle CLI,
 - **Two GPU batch runs at a time.** A third push fails with `Kernel push
   error: Maximum batch GPU session count of 2 reached.`, and the CLI still
   exits with status 0.
-- **Pushing runs.** With CLI 2.2.4 there is no way to save a version without
-  running it.
+- **Pushing runs by default.** Use `kaggle kernels push --no-run` for a Quick
+  Save, or preview it through the skill with `notebook-push DIR --no-run`.
 - **A notebook's public score, best score, runtime, and license are on its
   web page only.** `kaggle kernels list --sort-by scoreDescending` orders by
   score, and the order matches the website, but the score value is not in the
@@ -90,7 +90,7 @@ Tools: [cli-reference.md](cli-reference.md) for the Kaggle CLI,
 
 ## kagglehub
 
-Checked with `kagglehub` 1.0.2 (Python 3.10 or later).
+The skill uses `kagglehub` 1.0.3 or later.
 
 | Function | Arguments |
 |---|---|

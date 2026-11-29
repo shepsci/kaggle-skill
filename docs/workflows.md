@@ -86,10 +86,11 @@ python3 skills/kaggle/scripts/kaggle_skill.py model-download owner/model/framewo
 python3 skills/kaggle/scripts/kaggle_skill.py validate titanic ./submission.csv
 python3 skills/kaggle/scripts/kaggle_skill.py submit titanic ./submission.csv -m "baseline" --expect 0.77
 python3 skills/kaggle/scripts/kaggle_skill.py submit titanic ./submission.csv -m "baseline" --expect 0.77 --yes
-python3 skills/kaggle/scripts/kaggle_skill.py watch titanic
+python3 skills/kaggle/scripts/kaggle_skill.py watch titanic --ref <submission-id>
 ```
 
-The second command is a dry run. Read
+The second command is a dry run. The confirmed submit prints the ID for
+the watch command. Read
 [competition operations](../skills/kaggle/modules/competitions/references/competition-operations.md)
 first.
 
@@ -99,6 +100,9 @@ first.
 python3 skills/kaggle/scripts/kaggle_skill.py notebook-run ./notebook-dir
 python3 skills/kaggle/scripts/kaggle_skill.py notebook-run ./notebook-dir --timeout 7200 --yes
 ```
+
+Use `notebook-wait OWNER/NAME/VERSION` for an existing run. Use
+`notebook-push DIR --no-run` to preview a Quick Save.
 
 ### Badges
 

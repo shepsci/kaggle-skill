@@ -21,6 +21,7 @@ Kaggle reports. The ledger is a local file; nothing in it is sent anywhere.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -36,12 +37,12 @@ from shared import (  # noqa: E402
     credentials,
     kaggle_cli,
     ledger,
-    mcp_client,
     script,
     text,
 )
 
 DEFAULT_MESSAGE = "Submitted with kaggle-skill"
+SUBMISSION_REF = re.compile(r"^Submission ref: ([1-9][0-9]*)\s*$", re.MULTILINE)
 
 
 def already_sent(slug: str, sha256: str) -> dict | None:
@@ -65,7 +66,7 @@ def file_check(slug: str, path: Path, sample: str | None) -> tuple[str, str]:
     failed = sum(1 for passed, _ in checks if passed is False)
     warned = sum(1 for passed, _ in checks if passed is None)
     if failed:
-        return f"{failed} of {len(checks)} FAILED (above): Kaggle may reject the file", "failed"
+        return f"{failed} of {len(checks)} FAILED (above)", "failed"
     if warned:
         return f"passed, with {warned} warning(s) to read above", "warned"
     return f"all {len(checks)} passed", "passed"
@@ -161,10 +162,13 @@ def main(argv: list[str] | None = None) -> int:
             script.warn(f"the deadline passed: {text.when(info['deadline'])}")
 
     limits = competition.submission_limits(slug) if credentials.resolve() else None
+    refused: list[str] = []
+    if checked == "failed":
+        refused.append("submission validation failed; fix the file and run the checks again")
     if limits is not None:
         cost = f"1 of the {limits['numAllowedNow']} submissions left today"
         if int(limits["numAllowedNow"]) <= 0:
-            script.warn("Kaggle reports no submissions left today")
+            refused.append("Kaggle reports no submissions left today")
     elif info and info.get("max_daily_submissions"):
         cost = f"1 of {info['max_daily_submissions']} submissions a day"
     else:
@@ -176,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
             f"this exact file was already submitted on {earlier.get('time')} "
             f"(score: {earlier.get('public_score') or 'not recorded'})"
         )
-    for blocker in blockers:
+    for blocker in blockers + refused:
         print(f"error: {blocker}", file=sys.stderr)
 
     gate = script.write_gate(
@@ -184,11 +188,13 @@ def main(argv: list[str] | None = None) -> int:
         action="submit to a competition",
         details=details,
         cost=cost,
-        blocked=bool(blockers),
+        blocked=bool(blockers or refused),
     )
     if gate is not None:
         if blockers:
             return script.EXIT_USAGE
+        if refused:
+            return script.EXIT_FAILED
         return gate
 
     if not kaggle_cli.installed():
@@ -197,17 +203,15 @@ def main(argv: list[str] | None = None) -> int:
         return script.no_credential("submitting")
 
     # --message=VALUE keeps a message that starts with "-" from being read as an option.
-    status = kaggle_cli.run_wrapped(
-        ["competitions", "submit", slug, *cli_args, f"--message={message}"],
-        tool="competitions.submit",
-    )
+    result = kaggle_cli.run(["competitions", "submit", slug, *cli_args, f"--message={message}"])
+    status = kaggle_cli.print_result(result, tool="competitions.submit")
     if status != 0:
         return status
 
-    # The newest submission is the one just made. Its id ties the score to this record.
-    rows, _ = competition.fetch_submissions(slug, mcp_client.resolve_token(), limit=1)
-    if rows:
-        record["ref"] = rows[0]["ref"]
+    refs = SUBMISSION_REF.findall(result.stdout)
+    if len(refs) == 1:
+        record["ref"] = int(refs[0])
+        record["ref_source"] = "kaggle-cli"
     ref = f" as submission {record['ref']}" if "ref" in record else ""
     try:
         print(f"Submitted{ref}. Recorded in {ledger.append(record)}.")
@@ -215,7 +219,10 @@ def main(argv: list[str] | None = None) -> int:
         # The submission went through; only the local record is missing.
         print(f"Submitted{ref}.")
         script.warn(f"the submission was not recorded in the ledger: {exc}")
-    print(f"Wait for the score with: watch {slug}")
+    if "ref" in record:
+        print(f"Wait for the score with: watch {slug} --ref {record['ref']}")
+    else:
+        script.warn("the CLI did not report a unique submission ID; the ledger entry is unlinked")
     return script.EXIT_OK
 
 

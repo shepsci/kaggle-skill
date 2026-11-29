@@ -22,7 +22,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 from importlib import metadata
 from pathlib import Path
@@ -37,7 +39,7 @@ HOSTS = {
     "api.kaggle.com": "the Kaggle CLI and kagglehub",
     "storage.googleapis.com": "file downloads",
 }
-MINIMUM = {"kaggle": (2, 2, 4), "kagglehub": (1, 0, 2)}
+MINIMUM = {"kaggle": (2, 2, 5), "kagglehub": (1, 0, 3)}
 NEEDED_FOR = {
     "kaggle": "downloads, submissions, notebooks and publishing with the Kaggle CLI",
     "kagglehub": "dataset and model download and publishing (the default tool for them)",
@@ -73,6 +75,33 @@ def check_packages() -> dict:
     return found
 
 
+def check_cli() -> dict:
+    path = shutil.which(kaggle_cli.kaggle_bin())
+    if not path:
+        return {"path": None, "version": None, "ok": False, "detail": "executable not found"}
+    path = str(Path(path).absolute())
+    report = {"path": path, "version": None, "ok": False}
+    try:
+        result = kaggle_cli.probe_version(path, timeout=NETWORK_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return {**report, "detail": "version check timed out"}
+    except OSError:
+        return {**report, "detail": "could not start the executable"}
+    output = f"{result.stdout}\n{result.stderr}"
+    detected = re.search(r"^Kaggle (?:CLI|API) (\d+\.\d+\.\d+)", output, re.MULTILINE)
+    version = detected[1] if detected else None
+    ok = result.returncode == 0 and version is not None and _numbers(version) >= MINIMUM["kaggle"]
+    if result.returncode != 0:
+        detail = f"could not start (exit {result.returncode})"
+        if "No module named 'six'" in output:
+            detail += "; install six in the CLI's environment"
+    elif version is None:
+        detail = "could not identify the CLI version"
+    else:
+        detail = "ok" if ok else f"needs {script.PACKAGES['kaggle']}"
+    return {"path": path, "version": version, "ok": ok, "detail": detail}
+
+
 def check_host(host: str) -> dict:
     """Any HTTP answer means the host can be reached."""
     try:
@@ -98,7 +127,7 @@ def collect(verify: bool, network: bool) -> dict:
             "ok": sys.version_info >= (3, 11),
         },
         "packages": check_packages(),
-        "cli": {"path": shutil.which("kaggle") if kaggle_cli.installed() else None},
+        "cli": check_cli(),
         "credential": (
             {"kind": found[0].kind, "source": found[0].source, "label": LABELS[found[0].kind]}
             if found
@@ -118,7 +147,7 @@ def collect(verify: bool, network: bool) -> dict:
         report["mcp"] = check_mcp()
 
     # The commands run the CLI found on PATH, whichever Python it was installed for.
-    cli_ready = bool(report["cli"]["path"])
+    cli_ready = report["cli"]["ok"]
     signed_in = bool(found) and report["verified"] is not False
     # The account reads send a token in credentials.bearer_token's order: the
     # override, an API token or an OAuth login before a legacy key. A legacy key
@@ -156,18 +185,21 @@ def print_report(report: dict) -> None:
     rows: list[tuple[str, str, str]] = []
     python = report["python"]
     rows.append(("Python", python["version"], "ok" if python["ok"] else "needs 3.11 or newer"))
-    cli = report["cli"]["path"]
+    cli = report["cli"]
     for name, info in report["packages"].items():
-        if info["version"] is None and name == "kaggle" and cli:
-            state = "not in this Python; the CLI on PATH is what the commands use"
+        if info["version"] is None and name == "kaggle" and cli["ok"]:
+            state = "not in this Python; the working CLI is installed separately"
         elif info["version"] is None:
-            state = f"not installed: python3 -m pip install '{info['needs']}'"
+            state = f"not installed: {script.install_command(name)}"
         elif not info["ok"]:
-            state = f"too old: python3 -m pip install --upgrade '{info['needs']}'"
+            state = f"too old: {script.install_command(name, upgrade=True)}"
         else:
             state = "ok"
         rows.append((f"{name} package", info["version"] or "-", state))
-    rows.append(("Kaggle CLI", cli or "-", "ok" if cli else "not on PATH (comes with kaggle)"))
+    cli_label = cli["path"] or "-"
+    if cli["version"]:
+        cli_label += f" ({cli['version']})"
+    rows.append(("Kaggle CLI", cli_label, cli["detail"]))
 
     credential = report["credential"]
     if credential is None:
@@ -262,6 +294,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.verify and report["verified"] is False:
         return script.EXIT_NO_CREDENTIAL
+    if report["cli"]["path"] and not report["cli"]["ok"]:
+        return script.EXIT_FAILED
     if report["hosts"] is not None:
         hosts_up = all(result["ok"] for result in report["hosts"].values())
         if not hosts_up or not report["works"]["public_reads"]:

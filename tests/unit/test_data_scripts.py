@@ -141,7 +141,7 @@ def test_missing_kagglehub_gives_one_line_and_the_install_command(
     code, out, err = run_main(load_script(f"{DATASETS}/dataset_download.py"), "owner/name")
     assert code == 127 and out == ""
     assert err.count("\n") == 1 and "Traceback" not in err
-    assert "python3 -m pip install 'kagglehub>=1.0.2'" in err and "--via cli" in err
+    assert "python3 -m pip install 'kagglehub>=1.0.3'" in err and "--via cli" in err
 
 
 def test_load_cleans_the_environment_and_quiets_the_library(fake_kagglehub, monkeypatch):

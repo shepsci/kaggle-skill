@@ -267,16 +267,17 @@ def test_the_read_only_switch_refuses_to_store_a_credential(run_script):
 
 
 @pytest.fixture
-def doctor(load_script, monkeypatch):
+def doctor(load_script, monkeypatch, stub_kaggle):
     module = load_script(DOCTOR)
-    monkeypatch.setattr(module, "package_version", {"kaggle": "2.2.4", "kagglehub": "1.0.2"}.get)
+    monkeypatch.setattr(module, "package_version", {"kaggle": "2.2.5", "kagglehub": "1.0.3"}.get)
+    stub_kaggle('echo "Kaggle CLI 2.2.5"\n')
 
     def reachable(method, url, **kwargs):
         return net.Response(200, {}, "", url)
 
     monkeypatch.setattr(net, "request", reachable)
     monkeypatch.setattr(
-        module.mcp_client, "mcp_list_tools", lambda **kw: {"result": {"tools": [{}] * 71}}
+        module.mcp_client, "mcp_list_tools", lambda **kw: {"result": {"tools": [{}] * 76}}
     )
     return module
 
@@ -290,7 +291,7 @@ def test_doctor_with_everything_in_place(doctor, run_main, monkeypatch):
         "API token from KAGGLE_API_TOKEN",
         "found; add --verify to ask Kaggle",
         "Kaggle MCP server",
-        "71 tools",
+        "76 tools",
         "yes  public reads",
         "yes  reads on your account",
         "yes  downloads, submissions, notebooks, publishing",
@@ -301,16 +302,36 @@ def test_doctor_with_everything_in_place(doctor, run_main, monkeypatch):
 
 def test_doctor_on_a_bare_machine_says_what_still_works(doctor, run_main, monkeypatch):
     monkeypatch.setattr(doctor, "package_version", lambda name: None)
-    monkeypatch.setattr(doctor.kaggle_cli, "installed", lambda: False)
+    monkeypatch.setenv("KAGGLE_CLI_BIN", "/missing/kaggle")
     code, out, _ = run_main(doctor)
     assert code == 0, "public reads work, so this is not a failure"
-    assert "not installed: python3 -m pip install 'kaggle>=2.2.4'" in out
-    assert "not installed: python3 -m pip install 'kagglehub>=1.0.2'" in out
+    assert "not installed: python3 -m pip install 'kaggle>=2.2.5' six" in out
+    assert "not installed: python3 -m pip install 'kagglehub>=1.0.3'" in out
     assert "none found" in out
     assert "yes  public reads" in out
     assert "no   reads on your account" in out
     assert "no   downloads, submissions" in out
     assert "No credential: sign in with `kaggle auth login`" in out
+
+
+def test_doctor_reports_a_broken_cli_override(doctor, run_main, tmp_path, monkeypatch):
+    from conftest import write_stub
+
+    cli = write_stub(
+        tmp_path,
+        "broken-kaggle",
+        "#!/bin/sh\n"
+        'test -z "$KAGGLE_API_TOKEN" || exit 55\n'
+        "echo \"ModuleNotFoundError: No module named 'six'\" >&2\nexit 1\n",
+    )
+    monkeypatch.setenv("KAGGLE_CLI_BIN", str(cli))
+    monkeypatch.setenv("KAGGLE_API_TOKEN", TOKEN)
+    code, out, err = run_main(doctor, "--skip-network", "--json")
+    report = json.loads(out)
+    assert code == 1 and TOKEN not in out + err
+    assert report["cli"]["path"] == str(cli)
+    assert not report["cli"]["ok"] and not report["works"]["cli_commands"]
+    assert "install six" in report["cli"]["detail"]
 
 
 def test_doctor_explains_a_legacy_key(doctor, run_main, monkeypatch):
@@ -395,7 +416,8 @@ def test_doctor_points_out_a_certificate_problem(doctor, run_main, monkeypatch):
 def test_doctor_verify_and_json(doctor, run_main, monkeypatch, stub_kaggle):
     monkeypatch.setenv("KAGGLE_API_TOKEN", TOKEN)
     stub_kaggle(
-        'case "$1" in\n  config) echo "- username: alice" ;;\n  quota) echo "GPU 1h" ;;\nesac\n'
+        'case "$1" in\n  --version) echo "Kaggle CLI 2.2.5" ;;\n'
+        '  config) echo "- username: alice" ;;\n  quota) echo "GPU 1h" ;;\nesac\n'
     )
     code, out, _ = run_main(doctor, "--verify", "--skip-network")
     assert code == 0 and "accepted by Kaggle as alice" in out
@@ -408,7 +430,8 @@ def test_doctor_verify_and_json(doctor, run_main, monkeypatch, stub_kaggle):
     assert report["works"]["account_reads"] is False and TOKEN not in out
 
 
-def test_doctor_reads_and_changes_nothing(run_script):
+def test_doctor_reads_and_changes_nothing(run_script, stub_kaggle):
+    stub_kaggle('echo "Kaggle CLI 2.2.5"\n')
     home = Path.home()
     before = sorted(str(p) for p in home.rglob("*"))
     result = run_script(DOCTOR, "--skip-network", env={"KAGGLE_API_TOKEN": TOKEN})
