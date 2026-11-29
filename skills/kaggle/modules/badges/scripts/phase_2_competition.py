@@ -271,9 +271,9 @@ def _submit_community(username: str) -> bool:
 
 
 def _code_submission(username: str) -> bool:
-    """Make a code-based submission to earn Code Submitter + Notebook Modeler.
+    """Push a notebook that generates the competition submission CSV.
 
-    Creates a notebook that generates a submission file and submits via KKB.
+    The user submits the CSV manually from the notebook page on Kaggle.
     """
     badge_ids = ["code_submitter", "notebook_modeler"]
     actionable = [b for b in badge_ids if should_attempt(b)]
