@@ -4,9 +4,9 @@
 Usage:
     python orchestrator.py --dry-run            # Show planned actions for every phase
     python orchestrator.py --dry-run --phase 2  # Dry-run for a specific phase
-    python orchestrator.py --phase 1            # Run phase 1 only
-    python orchestrator.py --phase all          # Run all phases (1-5)
-    python orchestrator.py --resume             # Run every phase, retrying unfinished badges
+    python orchestrator.py --phase 1            # Preview phase 1
+    python orchestrator.py --phase 1 --yes      # Run phase 1 after confirmation
+    python orchestrator.py --resume             # Preview retries for unfinished badges
     python orchestrator.py --status             # Show progress table
 """
 
@@ -26,6 +26,8 @@ from badge_tracker import (  # noqa: E402
     should_attempt,
 )
 from utils import check_credentials, get_username  # noqa: E402
+
+from shared import credentials, script  # noqa: E402
 
 
 def dry_run(phases: list[int]) -> None:
@@ -77,7 +79,7 @@ def run_phase(phase: int, username: str) -> tuple[int, int]:
     return attempted, succeeded
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Kaggle Badge Collector")
     parser.add_argument("--phase", type=str, default=None, help="Phase to run: 1-5, or 'all'")
     parser.add_argument("--status", action="store_true", help="Show badge progress table")
@@ -91,12 +93,16 @@ def main() -> None:
         "--dry-run", action="store_true", help="Show planned actions without executing"
     )
 
-    args = parser.parse_args()
+    script.add_yes(parser)
+    flags = sys.argv[1:] if argv is None else argv
+    args = parser.parse_args(flags)
+    if args.yes and "--yes" not in flags:
+        parser.error("confirmation requires the full --yes flag")
 
     # --status: just show progress
     if args.status:
         print_status_table()
-        return
+        return script.EXIT_OK
 
     set_resume(args.resume)
 
@@ -105,7 +111,7 @@ def main() -> None:
     if args.phase is None:
         if not (args.dry_run or args.resume):
             parser.print_help()
-            return
+            return script.EXIT_OK
         args.phase = "all"
 
     if args.phase == "all":
@@ -114,26 +120,43 @@ def main() -> None:
         try:
             phases = [int(args.phase)]
         except (ValueError, TypeError):
+            phases = []
+        if not phases or phases[0] not in range(1, 6):
             print(f"Invalid phase: {args.phase}. Use 1-5 or 'all'.")
-            sys.exit(1)
+            return script.EXIT_FAILED
 
     # --dry-run: show what would be done
     if args.dry_run:
         dry_run(phases)
-        return
+        return script.EXIT_OK
+
+    if not args.yes:
+        dry_run(phases)
+    gate = script.write_gate(
+        args.yes,
+        action="run Kaggle badge phases",
+        details=[
+            ("phases", ", ".join(map(str, phases))),
+            ("resume", "yes" if args.resume else "no"),
+        ],
+        cost="may use daily submission slots and notebook quota" if phases != [4] else "",
+    )
+    if gate is not None:
+        return gate
 
     # Check credentials
+    credentials.load_configured_env_file()
     print("Checking Kaggle credentials...")
     if not check_credentials():
         print("\n[ERROR] Kaggle credentials not configured.")
         print("Run `kaggle auth login`, set KAGGLE_API_TOKEN, or create ~/.kaggle/access_token")
-        sys.exit(1)
+        return script.EXIT_FAILED
 
     username = get_username()
     if not username:
         print("\n[ERROR] Could not determine the Kaggle username.")
         print("The Kaggle CLI did not sign in with the configured credential.")
-        sys.exit(1)
+        return script.EXIT_FAILED
 
     print(f"  Username: {username}")
     print(f"  Phases: {phases}")
@@ -163,9 +186,8 @@ def main() -> None:
     print(f"  COMPLETE: {total_succeeded}/{total_attempted} badges earned")
     print(f"{'=' * 60}")
     print_status_table()
-    if phase_errors:
-        sys.exit(1)
+    return script.EXIT_FAILED if phase_errors else script.EXIT_OK
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

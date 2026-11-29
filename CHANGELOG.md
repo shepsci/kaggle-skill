@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.0.3 - 2026-11-29
+
+- Require explicit confirmation at the badge runner, including direct
+  invocation and resumptions. A confirmed phase refuses in read-only mode.
+- Generate daily streak launchers that use the same gate. Replace any old
+  scheduled helper that calls the Kaggle CLI directly.
+
 ## 3.0.2 - 2026-11-29
 
 - Verify Kaggle CLI 2.2.5 on fresh installs and use the temporary six dependency
