@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.0.6 - 2026-11-29
+
+- Clarify that the competition badge helper pushes a notebook that generates
+  the submission CSV. The user submits it manually from the Kaggle notebook page.
+
 ## 3.0.5 - 2026-11-29
 
 - Enforce confirmation and read-only mode in the shared Kaggle CLI runner.

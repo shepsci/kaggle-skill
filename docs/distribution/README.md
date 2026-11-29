@@ -1,7 +1,7 @@
 # Distribution
 
 Where `kaggle-skill` is published, what each place serves, and how a release
-is made. Current version: 3.0.5.
+is made. Current version: 3.0.6.
 
 The project is independent and unofficial. It is not affiliated with,
 endorsed by, or sponsored by Kaggle or Google. It is not listed in OpenAI's
