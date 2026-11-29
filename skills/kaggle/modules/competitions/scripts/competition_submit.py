@@ -203,7 +203,9 @@ def main(argv: list[str] | None = None) -> int:
         return script.no_credential("submitting")
 
     # --message=VALUE keeps a message that starts with "-" from being read as an option.
-    result = kaggle_cli.run(["competitions", "submit", slug, *cli_args, f"--message={message}"])
+    result = kaggle_cli.run(
+        ["competitions", "submit", slug, *cli_args, f"--message={message}"], confirmed=args.yes
+    )
     status = kaggle_cli.print_result(result, tool="competitions.submit")
     if status != 0:
         return status

@@ -119,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             cli_args = ["datasets", "create", "-p", str(folder)]
         status = kaggle_cli.run_wrapped(
-            [*cli_args, "--dir-mode", "zip"], tool="datasets." + cli_args[1]
+            [*cli_args, "--dir-mode", "zip"], tool="datasets." + cli_args[1], confirmed=args.yes
         )
         if status != 0:
             return status

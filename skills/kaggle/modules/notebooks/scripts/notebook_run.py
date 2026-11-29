@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
         return gate
 
     credentials.load_configured_env_file()
-    status, version = notebook_push.push(folder)
+    status, version = notebook_push.push(folder, confirmed=args.yes)
     if status != 0:
         return status
     if version is None:

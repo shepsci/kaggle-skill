@@ -1,12 +1,12 @@
 # Kaggle Badge Catalog (55 badges)
 
 Reference for the 55 badges the module tracks: how each is earned and what the
-scripts do about it. 38 belong to a phase; the other 17 cannot be scripted.
+scripts do about it. 37 belong to a phase, and 18 are manual.
 
 "Earned" in the progress table means the action that earns the badge completed.
 The scripts cannot see your Kaggle profile, so check there for the badge itself.
 
-## Phase 1: Instant API (16 badges, 5-10 min)
+## Phase 1: Instant API (15 badges, 5-10 min)
 
 | Badge | Category | How to Earn | Method |
 |-------|----------|-------------|--------|
@@ -15,7 +15,6 @@ The scripts cannot see your Kaggle profile, so check there for the badge itself.
 | API Notebook Creator | Notebooks | Create a notebook using the Kaggle API | `kaggle kernels push` |
 | Utility Scripter | Notebooks | Push a utility script (kernel_type=script) | `kaggle kernels push` |
 | Code Uploader | Notebooks | Upload code to Kaggle | `kaggle kernels push` |
-| Code Forker | Notebooks | Fork an existing public notebook | `kaggle kernels pull` + `push` |
 | Code Tagger | Notebooks | Add tags/keywords to a notebook | keywords in kernel-metadata.json |
 | Dataset Creator | Datasets | Create a new dataset | `kaggle datasets create` |
 | API Dataset Creator | Datasets | Create a dataset via API | `kaggle datasets create` |
@@ -77,10 +76,11 @@ orchestrator with `--resume` to do the next day.
 | Submission Streak | Competitions | Submit 7 consecutive days | 7 days |
 | Super Submission Streak | Competitions | Submit 30 consecutive days | 30 days |
 
-## Not Automatable (17 badges)
+## Not Automatable (18 badges)
 
 | Badge | Category | Why Not Automatable |
 |-------|----------|---------------------|
+| Code Forker | Notebooks | Use Copy & Edit on Kaggle to preserve the parent notebook's attribution |
 | Contributor | Community | Requires progression tier (needs community engagement) |
 | Expert | Community | Requires progression tier |
 | Master | Community | Requires progression tier |
@@ -103,10 +103,10 @@ orchestrator with `--resume` to do the next day.
 
 | Phase | Badges | Done by the scripts | Time |
 |-------|--------|---------------------|------|
-| 1 — Instant API | 16 | 15 (Model Tagger is manual) | 5-10 min |
+| 1 — Instant API | 15 | 14 (Model Tagger is manual) | 5-10 min |
 | 2 — Competition | 7 | 4 (three need a step on kaggle.com) | 10-15 min |
 | 3 — Pipeline | 3 | 3 | 15-30 min |
 | 4 — Browser | 8 | 0 (steps are printed) | 5-10 min |
 | 5 — Streaks | 4 | 4, one day at a time | 7-30 days |
-| Not automatable | 17 | 0 | — |
-| **Total** | **55** | **26** | — |
+| Not automatable | 18 | 0 | — |
+| **Total** | **55** | **25** | — |

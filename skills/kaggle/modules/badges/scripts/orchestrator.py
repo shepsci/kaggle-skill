@@ -25,7 +25,7 @@ from badge_tracker import (  # noqa: E402
     set_resume,
     should_attempt,
 )
-from utils import check_credentials, get_username  # noqa: E402
+from utils import badge_cli_confirmation, check_credentials, get_username  # noqa: E402
 
 from shared import credentials, script  # noqa: E402
 
@@ -172,7 +172,8 @@ def main(argv: list[str] | None = None) -> int:
     phase_errors = 0
     for phase in phases:
         try:
-            attempted, succeeded = run_phase(phase, username)
+            with badge_cli_confirmation(args.yes):
+                attempted, succeeded = run_phase(phase, username)
             total_attempted += attempted
             total_succeeded += succeeded
         except Exception as e:

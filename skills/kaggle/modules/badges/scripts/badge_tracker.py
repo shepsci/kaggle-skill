@@ -37,6 +37,18 @@ def load_progress() -> dict:
     if PROGRESS_FILE.exists():
         data = json.loads(PROGRESS_FILE.read_text())
 
+    fork = data.get("code_forker", {})
+    previous = fork.get("details")
+    if (
+        fork.get("status") == "earned"
+        and isinstance(previous, str)
+        and previous.startswith("forked=")
+    ):
+        fork["status"] = "skipped"
+        fork["details"] = (
+            f"Verify the fork on Kaggle. The earlier job created a copy ({previous[7:]})."
+        )
+
     # Ensure all badges are tracked
     for badge in ALL_BADGES:
         if badge.id not in data:

@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.0.5 - 2026-11-29
+
+- Enforce confirmation and read-only mode in the shared Kaggle CLI runner.
+  The generic runner refuses access-token commands. An internal OAuth path
+  still supplies credentials to authenticated MCP requests.
+- Make Code Forker a manual step that preserves the parent notebook's
+  attribution. Flag earlier copies for verification in the badge tracker.
+
 ## 3.0.4 - 2026-11-29
 
 - Keep offline diagnostics local and reject `--verify` with `--skip-network`.

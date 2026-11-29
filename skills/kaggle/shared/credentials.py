@@ -165,7 +165,7 @@ def oauth_access_token() -> str:
     """
     if oauth() is None:
         return ""
-    result = kaggle_cli.run(["auth", "print-access-token"], timeout=60)
+    result = kaggle_cli._capture_oauth_access_token()
     if result.returncode != 0:
         return ""
     lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]

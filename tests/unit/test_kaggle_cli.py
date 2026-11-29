@@ -60,13 +60,13 @@ def test_successful_output_is_not_a_failure(text):
 
 def test_run_turns_an_exit_zero_failure_into_return_code_1(stub_kaggle):
     stub_kaggle('echo "Kernel push error: Maximum batch GPU session count reached"\nexit 0\n')
-    result = kaggle_cli.run(["kernels", "push", "-p", "."])
+    result = kaggle_cli.run(["kernels", "push", "-p", "."], confirmed=True)
     assert result.returncode == 1
 
 
 def test_run_keeps_a_real_success(stub_kaggle):
     stub_kaggle('echo "Kernel version 1 successfully pushed."\nexit 0\n')
-    assert kaggle_cli.run(["kernels", "push", "-p", "."]).returncode == 0
+    assert kaggle_cli.run(["kernels", "push", "-p", "."], confirmed=True).returncode == 0
 
 
 def test_run_reports_a_missing_executable(monkeypatch):
@@ -225,7 +225,7 @@ def test_a_read_that_shows_failure_words_still_succeeds(stub_kaggle):
     )
     assert kaggle_cli.run(["datasets", "files", "owner/name"]).returncode == 0
     assert kaggle_cli.run(["forums", "topics", "show", "123"]).returncode == 0
-    assert kaggle_cli.run(["kernels", "push", "-p", "x"]).returncode == 1
+    assert kaggle_cli.run(["kernels", "push", "-p", "x"], confirmed=True).returncode == 1
 
 
 def test_run_loads_the_named_env_file_and_only_its_credential_lines(
@@ -413,7 +413,25 @@ def test_the_token_is_refused_however_it_is_asked_for(kaggle_calls, capsys, args
     calls = kaggle_calls('echo "KGAT_secret"\n')
     assert kaggle_cli.kind(args) == "refused"
     assert kaggle_cli.main(["--yes", "--", *args]) == 5
+    assert kaggle_cli.run(args, confirmed=True).returncode == 5
     assert calls() == [] and "KGAT" not in capsys.readouterr().out
+
+
+def test_imported_cli_requires_confirmation_and_honors_read_only(kaggle_calls, monkeypatch):
+    calls = kaggle_calls()
+    args = ["kernels", "push", "-p", "project"]
+    result = kaggle_cli.run(args)
+    assert result.returncode == 5 and "confirmation" in result.stderr and not calls()
+    monkeypatch.setenv("KAGGLE_SKILL_READ_ONLY", "1")
+    result = kaggle_cli.run(args, confirmed=True)
+    assert result.returncode == 5 and "READ_ONLY" in result.stderr and not calls()
+
+
+def test_cli_confirmation_requires_the_full_flag(kaggle_calls):
+    calls = kaggle_calls()
+    with pytest.raises(SystemExit) as error:
+        kaggle_cli.main(["--y", "--", "kernels", "push"])
+    assert error.value.code == 2 and not calls()
 
 
 def test_the_runner_never_prints_the_token(kaggle_calls, capsys):
