@@ -90,17 +90,16 @@ def test_forum_commands_reach_their_subcommand(run_script):
         assert result.returncode == 0 and expected in result.stdout, name
 
 
-def test_a_badge_phase_is_a_dry_run_until_yes(entry, capsys, monkeypatch):
-    """The badge module has no --yes; the entry point gives its phases the same gate."""
-    monkeypatch.delenv("KAGGLE_SKILL_READ_ONLY", raising=False)
-    for argv in (["--phase", "1"], ["--ph", "2"], ["--resume"]):
-        arguments, footer = entry.badge_arguments(argv)
-        assert arguments == [*argv, "--dry-run"] and footer.endswith("again with --yes.")
-        assert capsys.readouterr().out.startswith("Dry run. Nothing was sent to Kaggle.")
-    assert entry.badge_arguments(["--phase", "1", "--yes"]) == (["--phase", "1"], "")
-    for argv in (["--status"], ["--dry-run", "--phase", "3"], ["--help"], []):
-        assert entry.badge_arguments(argv) == (argv, ""), argv
-    monkeypatch.setenv("KAGGLE_SKILL_READ_ONLY", "1")
-    assert entry.badge_arguments(["--phase", "1", "--yes"]) == 5
-    assert "Refused" in capsys.readouterr().out
-    assert entry.badge_arguments(["--status"]) == (["--status"], "")
+def test_badge_command_uses_the_modules_own_gate(run_script, kaggle_calls, tmp_path):
+    calls = kaggle_calls('case "$1" in config) echo "- username: erin" ;; esac\n')
+    env = {"KAGGLE_BADGES_STATE_DIR": str(tmp_path / "badges"), "KAGGLE_API_TOKEN": "KGAT_test"}
+    result = run_script(ENTRY, "badges", "--ph", "4", env=env)
+    assert result.returncode == 0 and "again with --yes" in result.stdout
+    blocked = run_script(
+        ENTRY, "badges", "--phase", "4", "--yes", env={**env, "KAGGLE_SKILL_READ_ONLY": "1"}
+    )
+    assert blocked.returncode == 5 and "Refused" in blocked.stdout
+    assert calls() == []
+    confirmed = run_script(ENTRY, "badges", "--phase", "4", "--yes", env=env)
+    assert confirmed.returncode == 0 and "Confirmed with --yes" in confirmed.stdout
+    assert calls() == [["config", "view"], ["quota"]]

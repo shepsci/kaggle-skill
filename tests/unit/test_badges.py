@@ -166,7 +166,7 @@ def test_invalid_phase_is_an_error(run_script, state_dir):
 
 def test_running_without_credentials_stops_before_any_call(run_script, state_dir, kaggle_calls):
     calls = kaggle_calls()
-    result = _orchestrator(run_script, "--phase", "4")
+    result = _orchestrator(run_script, "--phase", "4", "--yes")
     assert result.returncode == 1
     assert "credentials not configured" in result.stdout
     assert calls() == []
@@ -175,7 +175,7 @@ def test_running_without_credentials_stops_before_any_call(run_script, state_dir
 def test_token_only_users_can_run_it(run_script, state_dir, kaggle_calls):
     """The username comes from the CLI when there is no kaggle.json."""
     calls = kaggle_calls('case "$1" in config) echo "- username: erin" ;; esac\n')
-    result = _orchestrator(run_script, "--phase", "4", env={"KAGGLE_API_TOKEN": "KGAT_x"})
+    result = _orchestrator(run_script, "--phase", "4", "--yes", env={"KAGGLE_API_TOKEN": "KGAT_x"})
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Username: erin" in result.stdout
     assert calls() == [["config", "view"], ["quota"]]
@@ -184,7 +184,7 @@ def test_token_only_users_can_run_it(run_script, state_dir, kaggle_calls):
 
 def test_unverifiable_credential_stops_the_run(run_script, state_dir, kaggle_calls):
     kaggle_calls("exit 1\n")
-    result = _orchestrator(run_script, "--phase", "4", env={"KAGGLE_API_TOKEN": "KGAT_x"})
+    result = _orchestrator(run_script, "--phase", "4", "--yes", env={"KAGGLE_API_TOKEN": "KGAT_x"})
     assert result.returncode == 1
     assert "Could not determine the Kaggle username" in result.stdout
 
@@ -193,6 +193,22 @@ def test_status_shows_the_table_without_credentials(run_script, state_dir):
     result = _orchestrator(run_script, "--status")
     assert result.returncode == 0
     assert "Badge Progress: 0/55 earned" in result.stdout
+
+
+@pytest.mark.parametrize("flags", [["--phase", "2"], ["--resume"], ["--ph", "2", "--resume"]])
+def test_direct_badge_runner_enforces_confirmation_and_read_only(
+    flags, run_script, state_dir, kaggle_calls
+):
+    calls = kaggle_calls()
+    env = {"KAGGLE_API_TOKEN": "KGAT_fixture"}
+    preview = _orchestrator(run_script, *flags, env=env)
+    assert preview.returncode == 0
+    assert "Phase 2:" in preview.stdout and "again with --yes" in preview.stdout
+    blocked = _orchestrator(run_script, *flags, "--yes", env={**env, "KAGGLE_SKILL_READ_ONLY": "1"})
+    assert blocked.returncode == 5 and "Refused" in blocked.stdout
+    ambiguous = _orchestrator(run_script, *flags, "--y", env=env)
+    assert ambiguous.returncode == 2 and "full --yes flag" in ambiguous.stderr
+    assert calls() == [] and not state_dir.exists()
 
 
 # ── phase 4: browser badges are manual ───────────────────────────────────────
@@ -398,8 +414,22 @@ def test_generated_daily_script_is_valid_private_and_holds_no_secret(
     assert script.stat().st_mode & 0o777 == 0o700
     text = script.read_text()
     assert "KGAT_do_not_embed" not in text
-    assert "unset VERBOSE VERBOSE_OUTPUT KAGGLE_API_ENVIRONMENT" in text
+    assert "orchestrator.py" in text and "competitions submit" not in text
     assert subprocess.run(["bash", "-n", str(script)], check=False).returncode == 0
+
+
+def test_daily_launcher_cannot_skip_the_badge_gate(badges, kaggle_calls, state_dir, monkeypatch):
+    calls = kaggle_calls()
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_fixture")
+    launcher = badges("phase_5_streaks")._create_daily_script()
+    preview = subprocess.run(["bash", str(launcher)], text=True, capture_output=True, check=False)
+    assert preview.returncode == 0 and "Phase 5:" in preview.stdout
+    monkeypatch.setenv("KAGGLE_SKILL_READ_ONLY", "true")
+    blocked = subprocess.run(
+        ["bash", str(launcher), "--yes"], text=True, capture_output=True, check=False
+    )
+    assert blocked.returncode == 5 and "Refused" in blocked.stdout
+    assert calls() == [] and not (state_dir / "badge-progress.json").exists()
 
 
 def test_resume_makes_streak_badges_run_again(badges, tracker, kaggle_calls, capsys):
@@ -433,3 +463,12 @@ def test_check_false_returns_the_failure_instead_of_raising(badges, kaggle_calls
     result = sys.modules["utils"].run_kaggle_cli(["datasets", "create"], check=False)
     capsys.readouterr()
     assert result.returncode == 1
+
+
+def test_internal_badge_cli_writer_respects_read_only(badges, kaggle_calls, monkeypatch):
+    badges("orchestrator")
+    calls = kaggle_calls()
+    monkeypatch.setenv("KAGGLE_SKILL_READ_ONLY", "1")
+    result = sys.modules["utils"].run_kaggle_cli(["competitions", "submit"], check=False)
+    assert result.returncode == 5
+    assert calls() == []

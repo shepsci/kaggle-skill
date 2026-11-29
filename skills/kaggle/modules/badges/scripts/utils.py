@@ -29,9 +29,7 @@ STATE_DIR = Path(_STATE_OVERRIDE).expanduser() if _STATE_OVERRIDE else SKILL_ROO
 
 sys.path.insert(0, str(SKILL_ROOT))
 
-from shared import credentials, kaggle_cli, untrusted  # noqa: E402
-
-credentials.load_configured_env_file()
+from shared import credentials, kaggle_cli, script, untrusted  # noqa: E402
 
 
 def get_username() -> str:
@@ -55,13 +53,23 @@ def run_kaggle_cli(
     that did not succeed.
     """
     print(f"  $ kaggle {' '.join(args)}")
-    result = kaggle_cli.run(args, timeout=timeout)
+    refused = script.read_only() and kaggle_cli.kind(args) != "read"
+    if refused:
+        result = subprocess.CompletedProcess(
+            ["kaggle", *args],
+            script.EXIT_REFUSED,
+            "",
+            f"Refused: {script.READ_ONLY_VAR} is set.",
+        )
+    else:
+        result = kaggle_cli.run(args, timeout=timeout)
     if check and result.returncode != 0:
         show_cli_output(result)
         raise subprocess.CalledProcessError(
             result.returncode, ["kaggle", *args], result.stdout, result.stderr
         )
-    time.sleep(API_DELAY)
+    if not refused:
+        time.sleep(API_DELAY)
     return result
 
 
