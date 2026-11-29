@@ -38,6 +38,7 @@ def fake_kagglehub(monkeypatch):
 
     module.dataset_download = _record("dataset_download", "/cache/datasets/owner/name")
     module.model_download = _record("model_download", "/cache/models/owner/model")
+    module.http_resolver = types.SimpleNamespace(_list_model_files=lambda *args: ([], True))
     module.dataset_upload = _record("dataset_upload")
     module.model_upload = _record("model_upload")
     monkeypatch.setitem(sys.modules, "kagglehub", module)
@@ -90,6 +91,56 @@ def test_model_download_passes_options(load_script, fake_kagglehub, run_main, tm
         {"force_download": False},
     )
     assert fake_kagglehub[1][2]["output_dir"] == str(tmp_path / "m")
+
+
+def test_model_download_validates_the_resolver_listing_before_writes(
+    load_script, fake_kagglehub, run_main, monkeypatch, tmp_path
+):
+    mod = load_script(f"{MODELS}/model_download.py")
+    kagglehub = sys.modules["kagglehub"]
+    resolver = kagglehub.http_resolver
+    destination = tmp_path / "model"
+    downloaded = []
+    names = ["config.json", "weights/model.bin"]
+    versioned = "owner/name/framework/variation/3"
+
+    def list_model_files(client, handle):
+        assert handle == versioned
+        return names, False
+
+    def model_download(handle, **kwargs):
+        checked, _ = resolver._list_model_files(None, versioned)
+        downloaded.extend(checked)
+        return str(destination)
+
+    monkeypatch.setattr(resolver, "_list_model_files", list_model_files)
+    monkeypatch.setattr(
+        resolver,
+        "Cache",
+        lambda **kw: types.SimpleNamespace(get_path=lambda h: destination),
+        raising=False,
+    )
+    monkeypatch.setattr(kagglehub, "model_download", model_download)
+    assert run_main(mod, "owner/name/framework/variation")[0] == 0
+    assert downloaded == names
+    downloaded.clear()
+    names.append("/invalid-file")
+    code, _, err = run_main(mod, "owner/name/framework/variation")
+    assert code == 1 and "safe, relative paths" in err and not downloaded
+    assert resolver._list_model_files is list_model_files
+
+
+def test_model_download_refuses_a_file_through_a_symlink(
+    load_script, fake_kagglehub, run_main, tmp_path
+):
+    mod = load_script(f"{MODELS}/model_download.py")
+    folder = tmp_path / "model"
+    folder.mkdir()
+    (folder / "link").symlink_to(tmp_path, target_is_directory=True)
+    code, _, err = run_main(
+        mod, "owner/name/framework/variation", str(folder), "--file", "link/model.bin", "--force"
+    )
+    assert code == 5 and "symbolic link" in err and not fake_kagglehub
 
 
 @pytest.mark.parametrize(

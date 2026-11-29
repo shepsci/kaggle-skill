@@ -23,13 +23,38 @@ installed.
 from __future__ import annotations
 
 import argparse
+import ntpath
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 SKILL_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(SKILL_ROOT))
 
 from shared import credentials, hub, kaggle_cli, script  # noqa: E402
+
+
+def check_model_path(name: str, folder: Path | None) -> None:
+    """Require a relative model filename and reject links below the destination."""
+    parts = name.split("/")
+    if (
+        "\\" in name
+        or ":" in name
+        or any(ord(character) < 32 for character in name)
+        or any(not part or part.endswith((".", " ")) for part in parts)
+        or any(_windows_reserved(part) for part in parts)
+    ):
+        raise ValueError("model filenames must use safe, relative paths")
+    if folder is not None:
+        for part in parts:
+            folder /= part
+            if folder.is_symlink():
+                raise ValueError("a model filename points through a symbolic link")
+
+
+def _windows_reserved(part: str) -> bool:
+    if sys.version_info >= (3, 13):
+        return ntpath.isreserved(part)
+    return PureWindowsPath(part).is_reserved()
 
 
 def download_with_kagglehub(
@@ -42,7 +67,31 @@ def download_with_kagglehub(
         kwargs["path"] = file
     if folder:
         kwargs["output_dir"] = folder
-    return kagglehub.model_download(handle, **kwargs)
+    if file:
+        return kagglehub.model_download(handle, **kwargs)
+
+    # KaggleHub 1.0.3 joins each HTTP listing name to the output folder before
+    # writing. Validate the listing the resolver actually consumes, including
+    # with an unversioned handle, before any listed file is passed to a worker.
+    from kagglehub import http_resolver
+
+    list_model_files = http_resolver._list_model_files
+
+    def checked_model_files(api_client, versioned_handle):
+        names, archived = list_model_files(api_client, versioned_handle)
+        if not archived:
+            root = Path(http_resolver.Cache(override_dir=folder).get_path(versioned_handle))
+            for name in names:
+                check_model_path(name, root)
+        return names, archived
+
+    # Only this command uses the hook. KaggleHub's parallel workers consume
+    # the validated list synchronously before model_download returns.
+    http_resolver._list_model_files = checked_model_files
+    try:
+        return kagglehub.model_download(handle, **kwargs)
+    finally:
+        http_resolver._list_model_files = list_model_files
 
 
 def download_with_cli(handle: str, folder: str | None, force: bool = False) -> int:
@@ -61,6 +110,10 @@ def download_with_cli(handle: str, folder: str | None, force: bool = False) -> i
     if credentials.resolve() is None:
         return script.no_credential("the Kaggle CLI")
     target = Path(folder or Path("downloads") / handle.replace("/", "-"))
+    try:
+        check_model_path(f"{handle.split('/')[1]}.tar.gz", target)
+    except ValueError as exc:
+        return script.fail(str(exc), script.EXIT_REFUSED)
     target.mkdir(parents=True, exist_ok=True)
     cli_args = ["models", "variations", "versions", "download", handle, "--path", str(target)]
     cli_args += ["--quiet", *(["--force"] if force else [])]
@@ -99,6 +152,18 @@ def main(argv: list[str] | None = None) -> int:
             )
         return download_with_cli(args.handle, folder, args.force)
 
+    if not (
+        script.is_handle(args.handle, 4)
+        or (script.is_handle(args.handle, 5) and args.handle.rsplit("/", 1)[-1].isdigit())
+    ):
+        return script.fail(
+            "the model handle needs four parts and an optional version", script.EXIT_USAGE
+        )
+    if args.file is not None:
+        try:
+            check_model_path(args.file, Path(folder) if folder else None)
+        except ValueError as exc:
+            return script.fail(str(exc), script.EXIT_REFUSED)
     status = hub.check_output_dir(folder, args.file, args.force)
     if status:
         return status

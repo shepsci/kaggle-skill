@@ -326,7 +326,7 @@ def test_doctor_reports_a_broken_cli_override(doctor, run_main, tmp_path, monkey
     )
     monkeypatch.setenv("KAGGLE_CLI_BIN", str(cli))
     monkeypatch.setenv("KAGGLE_API_TOKEN", TOKEN)
-    code, out, err = run_main(doctor, "--skip-network", "--json")
+    code, out, err = run_main(doctor, "--json")
     report = json.loads(out)
     assert code == 1 and TOKEN not in out + err
     assert report["cli"]["path"] == str(cli)
@@ -419,15 +419,35 @@ def test_doctor_verify_and_json(doctor, run_main, monkeypatch, stub_kaggle):
         'case "$1" in\n  --version) echo "Kaggle CLI 2.2.5" ;;\n'
         '  config) echo "- username: alice" ;;\n  quota) echo "GPU 1h" ;;\nesac\n'
     )
-    code, out, _ = run_main(doctor, "--verify", "--skip-network")
+    code, out, _ = run_main(doctor, "--verify")
     assert code == 0 and "accepted by Kaggle as alice" in out
-    assert "www.kaggle.com" not in out, "--skip-network contacts nobody"
 
     stub_kaggle('echo "Authentication required to call the Kaggle API." >&2\nexit 1\n')
-    code, out, _ = run_main(doctor, "--verify", "--skip-network", "--json")
+    code, out, _ = run_main(doctor, "--verify", "--json")
     report = json.loads(out)
     assert code == 2 and report["verified"] is False
     assert report["works"]["account_reads"] is False and TOKEN not in out
+
+
+def test_doctor_offline_skips_all_probes(doctor, run_main, monkeypatch):
+    monkeypatch.setenv("KAGGLE_API_TOKEN", TOKEN)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("offline diagnostics started an executable or network probe")
+
+    monkeypatch.setattr(doctor.kaggle_cli, "probe_version", forbidden)
+    monkeypatch.setattr(doctor.credentials, "verify", forbidden)
+    monkeypatch.setattr(doctor, "check_host", forbidden)
+    monkeypatch.setattr(doctor, "check_mcp", forbidden)
+
+    code, out, err = run_main(doctor, "--skip-network", "--verify")
+    assert code == 2 and not out and "not allowed with argument" in err
+    code, out, err = run_main(doctor, "--skip-network", "--json")
+    report = json.loads(out)
+    assert code == 0 and not err and report["verified"] is None
+    assert report["hosts"] is None and report["mcp"] is None
+    assert report["cli"]["path"] and report["cli"]["ok"] is None
+    assert doctor.collect(verify=True, network=False)["verified"] is None
 
 
 def test_doctor_reads_and_changes_nothing(run_script, stub_kaggle):

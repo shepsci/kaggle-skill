@@ -3,6 +3,7 @@
 
     doctor.py
     doctor.py --verify      also ask Kaggle whether the credential is accepted
+    doctor.py --skip-network  inspect local configuration without starting the CLI
     doctor.py --json
 
 Looks at the Python version, the `kaggle` and `kagglehub` packages, the Kaggle
@@ -75,11 +76,13 @@ def check_packages() -> dict:
     return found
 
 
-def check_cli() -> dict:
+def check_cli(*, start: bool = True) -> dict:
     path = shutil.which(kaggle_cli.kaggle_bin())
     if not path:
         return {"path": None, "version": None, "ok": False, "detail": "executable not found"}
     path = str(Path(path).absolute())
+    if not start:
+        return {"path": path, "version": None, "ok": None, "detail": "not started (offline)"}
     report = {"path": path, "version": None, "ok": False}
     try:
         result = kaggle_cli.probe_version(path, timeout=NETWORK_TIMEOUT)
@@ -127,7 +130,7 @@ def collect(verify: bool, network: bool) -> dict:
             "ok": sys.version_info >= (3, 11),
         },
         "packages": check_packages(),
-        "cli": check_cli(),
+        "cli": check_cli(start=network),
         "credential": (
             {"kind": found[0].kind, "source": found[0].source, "label": LABELS[found[0].kind]}
             if found
@@ -138,16 +141,16 @@ def collect(verify: bool, network: bool) -> dict:
         "hosts": None,
         "mcp": None,
     }
-    if verify and found:
-        ok, account = credentials.verify()
-        report["verified"] = ok
-        report["account"] = account or None
     if network:
+        if verify and found:
+            ok, account = credentials.verify()
+            report["verified"] = ok
+            report["account"] = account or None
         report["hosts"] = {host: check_host(host) for host in HOSTS}
         report["mcp"] = check_mcp()
 
     # The commands run the CLI found on PATH, whichever Python it was installed for.
-    cli_ready = report["cli"]["ok"]
+    cli_ready = report["cli"]["ok"] is True
     signed_in = bool(found) and report["verified"] is not False
     # The account reads send a token in credentials.bearer_token's order: the
     # override, an API token or an OAuth login before a legacy key. A legacy key
@@ -278,10 +281,15 @@ def main(argv: list[str] | None = None) -> int:
         description="Check what is installed, signed in and reachable, and say what works now.",
         epilog="Reads only. No credential value is printed.",
     )
-    parser.add_argument(
+    network = parser.add_mutually_exclusive_group()
+    network.add_argument(
         "--verify", action="store_true", help="Ask Kaggle whether the credential is accepted"
     )
-    parser.add_argument("--skip-network", action="store_true", help="Do not contact Kaggle")
+    network.add_argument(
+        "--skip-network",
+        action="store_true",
+        help="Inspect local configuration without network probes",
+    )
     parser.add_argument("--json", action="store_true", help="Print the report as JSON")
     args = parser.parse_args(argv)
 
@@ -294,7 +302,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.verify and report["verified"] is False:
         return script.EXIT_NO_CREDENTIAL
-    if report["cli"]["path"] and not report["cli"]["ok"]:
+    if report["cli"]["path"] and report["cli"]["ok"] is False:
         return script.EXIT_FAILED
     if report["hosts"] is not None:
         hosts_up = all(result["ok"] for result in report["hosts"].values())

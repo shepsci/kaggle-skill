@@ -36,7 +36,8 @@ python3 scripts/kaggle_skill.py details titanic --top 10
   title, then the slug, category, teams, prize and metric. Community
   competitions with fewer than ten teams are left out unless `--min-teams`
   says otherwise. `--search TEXT`, `--limit N`. The competitions you have
-  entered are marked, unless `KAGGLE_SKILL_HIDE_ACCOUNT=1` is set.
+  entered are marked. `KAGGLE_SKILL_HIDE_ACCOUNT=1` hides entries and ranks
+  in every output format and disables `--mine`.
 - `details` prints the data files with sizes, the top of the leaderboard and
   the most-voted notebooks. A lookup that fails is reported and the others
   are still printed.
