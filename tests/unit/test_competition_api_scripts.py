@@ -440,6 +440,19 @@ def test_hide_account_leaves_out_what_is_about_you(
     assert "entered" not in body and "metric: Roc Auc Score" in body
     rows = blocks(run_main(listing, "--json")[1])[0].json()
     assert rows[0]["entered"] is None
+    for flags in (["--full"], ["--output", "json"]):
+        rows = blocks(run_main(listing, *flags)[1])[0].json()
+        assert rows[0]["user_has_entered"] is None and rows[0]["user_rank"] is None
+
+
+def test_hide_account_refuses_mine_before_resolving_credentials(
+    listing, fake_mcp, run_main, monkeypatch
+):
+    state = fake_mcp(token="")
+    monkeypatch.setenv("KAGGLE_SKILL_HIDE_ACCOUNT", "1")
+    code, out, err = run_main(listing, "--mine", "--full")
+    assert code == 5 and not out and "disabled by KAGGLE_SKILL_HIDE_ACCOUNT" in err
+    assert not state.calls
 
 
 def test_the_listing_says_whether_a_newcomer_can_still_take_part(

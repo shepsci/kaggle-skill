@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.0.4 - 2026-11-29
+
+- Keep offline diagnostics local and reject `--verify` with `--skip-network`.
+- Respect account privacy in full competition JSON and refuse `--mine` with
+  the privacy setting enabled.
+- Validate model filenames before KaggleHub writes them. Refuse paths that
+  would write through symbolic links in the selected model folder.
+- Document native remote HTTP and OAuth for the Kaggle MCP connection.
+
 ## 3.0.3 - 2026-11-29
 
 - Require explicit confirmation at the badge runner, including direct

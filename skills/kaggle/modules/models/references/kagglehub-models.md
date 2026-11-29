@@ -21,6 +21,9 @@ without a credential; some need their license accepted on kaggle.com first.
 
 ## model_download()
 
+Use the skill's `model-download` command for local downloads. It validates the
+file list before KaggleHub writes individual model files.
+
 ```python
 kagglehub.model_download(
     handle: str,               # "owner/model/framework/variation" or with /version

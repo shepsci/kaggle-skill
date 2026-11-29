@@ -15,7 +15,8 @@ prize and metric.
 
 Community competitions with fewer than ten teams are left out unless
 --min-teams says otherwise: most are class exercises. With
-KAGGLE_SKILL_HIDE_ACCOUNT=1 the competitions you have entered are not marked.
+KAGGLE_SKILL_HIDE_ACCOUNT=1 hides entry status and rank in every output format
+and disables --mine, which would reveal the competitions you have entered.
 """
 
 from __future__ import annotations
@@ -280,6 +281,12 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     credentials.load_configured_env_file()
+    hide = script.hide_account()
+    if args.mine and hide:
+        return script.fail(
+            "--mine reveals participation and is disabled by KAGGLE_SKILL_HIDE_ACCOUNT",
+            script.EXIT_REFUSED,
+        )
     token = mcp_client.resolve_token()
     if not token:
         return script.no_credential("listing competitions")
@@ -327,6 +334,8 @@ def main(argv: list[str] | None = None) -> int:
     # Titles, descriptions and tags are written by hosts: one untrusted block.
     with untrusted.Block(**attrs) as block:
         if args.full:
+            if hide:
+                shown = [{**row, "user_has_entered": None, "user_rank": None} for row in shown]
             block.write_json(shown, indent=indent)
         elif args.json:
             block.write_json([compact(row) for row in shown], indent=indent)

@@ -217,9 +217,11 @@ def test_competition_listing_is_short_and_real(repo_root, kaggle_token, blocks):
 
 def test_hide_account_removes_your_entries_from_the_listing(repo_root, kaggle_token, blocks):
     env = {**os.environ, "KAGGLE_SKILL_HIDE_ACCOUNT": "1"}
-    result = _run(repo_root, "competitions", "--mine", "--limit", "5", env=env)
+    result = _run(repo_root, "competitions", "--search", "titanic", "--full", env=env)
     assert result.returncode == 0, result.stderr[:300]
-    assert "· entered" not in blocks(result.stdout)[0].body
+    rows = blocks(result.stdout)[0].json()
+    assert any(row["slug"] == "titanic" for row in rows)
+    assert all(row["user_has_entered"] is None and row["user_rank"] is None for row in rows)
 
 
 def test_status_and_leaderboard_read_the_account(repo_root, kaggle_token, blocks, tmp_path):

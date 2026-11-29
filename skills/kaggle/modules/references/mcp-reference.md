@@ -185,8 +185,9 @@ are not listed twice: Claude Code matches on the URL, and Codex on the name
 
 **Other clients.** Most take `{"type": "http", "url":
 "https://www.kaggle.com/mcp"}`. Claude Code drops an entry that has a `url`
-and no `type`. Clients without remote-server support can use `npx mcp-remote
-https://www.kaggle.com/mcp`, as Kaggle's page shows for Claude Desktop.
+and no `type`. Use a client with native remote HTTP and OAuth support to
+connect to Kaggle. The skill's own commands also work without a host-managed
+MCP connection.
 
 If a client can only take a static header, it stores the token in its config
 file in plain text. Keep that file out of version control and readable only
