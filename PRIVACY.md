@@ -2,13 +2,14 @@
 
 **kaggle-skill**: agent skill and plugin
 
-*Last updated: 2026-10-02*
+*Last updated: 2026-11-29*
 
 ## Summary
 
-The skill collects no data. It has no analytics, telemetry, or usage
-reporting. Credentials and downloaded data stay on your machine, and requests
-go from your machine to Kaggle.
+The skill has no usage reporting by default. This checkout includes an
+opt-in telemetry prototype for a collector on your own machine. Credentials
+are sent to Kaggle for signed-in requests, and downloaded data stays on your
+machine.
 
 ## Credentials
 
@@ -85,6 +86,27 @@ time. `KAGGLE_SKILL_DIR` moves the folder.
 Nothing is uploaded unless you ask for a publish or a submission, and each of
 those is a dry run until you confirm. The publish commands refuse a folder
 that contains a credential file or a link to a file outside it.
+
+## Local telemetry prototype
+
+The CLI reports only when you set `KAGGLE_SKILL_TELEMETRY=1` yourself. Remove
+that setting or set `DO_NOT_TRACK=1` to stop reporting. Help, direct scripts
+and direct Kaggle MCP calls are outside the prototype. The read-only flag
+still blocks account-changing Kaggle actions. With telemetry enabled, the
+local report can count a refusal.
+
+Each report contains the skill manifest version, a command name from the
+CLI's fixed list, and an outcome category derived from its exit code. It
+excludes arguments, prompts, paths, competition names, Kaggle output,
+credentials, and user or device identifiers. The command tries a single
+short request to `127.0.0.1` and continues with its original exit status if
+the collector is unavailable. To use a different local port, pass `--port`
+to the collector and set `KAGGLE_SKILL_TELEMETRY_PORT` to the same value.
+
+The dashboard stores only daily UTC totals by version, command and outcome
+in `~/.kaggle-skill/telemetry.sqlite3` by default. The collector keeps no
+individual event or request logs. Stop the collector and delete the local
+database if you want to erase the totals.
 
 ## Children
 

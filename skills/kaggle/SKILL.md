@@ -16,6 +16,9 @@ metadata:
       - name: KAGGLE_API_TOKEN
         required: false
         description: Kaggle API token. Optional when ~/.kaggle/access_token exists or after kaggle auth login; public reads need no credential.
+      - name: KAGGLE_SKILL_TELEMETRY
+        required: false
+        description: User opt-in for reporting command names, versions and exit categories to a local mock collector.
 allowed-tools: Read Grep Glob
 ---
 
@@ -51,6 +54,10 @@ same content as JSON; `<command> --help` lists each command's options. A
 long text (a page, a writeup) is cut with a note that says how to get the
 rest, so there is no need to pipe a command through `head` or `cut`. A
 competition is a slug (`titanic`) or its URL.
+
+The local telemetry prototype is off by default. The user can opt in with
+`KAGGLE_SKILL_TELEMETRY=1` to report command names, versions and exit
+categories to a loopback collector. Leave that setting to the user.
 
 ## Pick the command
 
